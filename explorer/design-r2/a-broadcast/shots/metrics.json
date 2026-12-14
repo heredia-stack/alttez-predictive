@@ -1,0 +1,74 @@
+{
+  "direction": "a-broadcast",
+  "pages": {
+    "overview": {
+      "audit1440": {
+        "overflow": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "audit390": {
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "audit320": {
+        "overflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "interactions": {
+        "themeToggled": true,
+        "tableToggled": true,
+        "dataOrKeyOk": true
+      },
+      "perf": {
+        "fcpMs": 732,
+        "lcpMs": 732,
+        "domContentLoadedMs": 2856
+      }
+    },
+    "streaks": {
+      "audit1440": {
+        "overflow": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "audit390": {
+        "overflow": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "audit320": {
+        "overflow": false,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "smallText": [],
+        "smallTargets": []
+      },
+      "interactions": {
+        "themeToggled": true,
+        "tableToggled": true,
+        "dataOrKeyOk": true
+      },
+      "perf": {
+        "fcpMs": 824,
+        "lcpMs": 824,
+        "domContentLoadedMs": 992
+      }
+    }
+  },
+  "consoleErrors": [],
+  "externalRequests": [],
+  "failedLocal": []
+}

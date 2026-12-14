@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALTTEZ Predictive | Broadcast Overview</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/styles/broadcast.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="bc-header">
+    <div class="bc-header-inner">
+      <div class="bc-brand">
+        <span class="bc-mark" aria-hidden="true">ALTZ</span>
+        <div class="bc-title-group">
+          <span class="bc-wordmark">ALTTEZ Telemetry Desk</span>
+          <span class="bc-subdesk">Walk-Forward Model Validation</span>
+        </div>
+      </div>
+
+      <nav class="bc-nav" aria-label="Primary">
+        <a class="bc-nav-link" href="./index.html" aria-current="page">Overview</a>
+        <a class="bc-nav-link" href="./streaks.html">Streaks</a>
+        <button class="bc-btn" type="button" data-theme-toggle aria-pressed="false">
+          <span data-theme-label>Dark mode</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="bc-main">
+    <section class="bc-control-strip" aria-label="Validation dataset selector">
+      <div class="bc-tabs" role="group" aria-label="Model validation views">
+        <button class="bc-btn" type="button" data-view-btn="soccer_heldout" aria-pressed="true">Soccer Held-Out (2023 to 2025)</button>
+        <button class="bc-btn" type="button" data-view-btn="soccer_diagnosis" aria-pressed="false">Soccer Diagnosis (2018 to 2025)</button>
+        <button class="bc-btn" type="button" data-view-btn="nba" aria-pressed="false">NBA (2020-21 to 2025-26)</button>
+      </div>
+      <div class="bc-scope-pill" id="scope-pill">Loading scope...</div>
+    </section>
+
+    <section class="bc-hero" aria-labelledby="verdict-headline">
+      <svg class="bc-hero-grid-bg" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="60" x2="1200" y2="60" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="0" y1="210" x2="1200" y2="210" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="0" y1="360" x2="1200" y2="360" stroke="var(--grid-line)" stroke-width="1" />
+        <line x1="600" y1="0" x2="600" y2="420" stroke="var(--grid-line)" stroke-width="1.5" />
+        <circle cx="600" cy="210" r="110" fill="none" stroke="var(--grid-line)" stroke-width="1.5" />
+        <rect x="40" y="95" width="140" height="230" fill="none" stroke="var(--grid-line)" stroke-width="1.5" />
+        <rect x="1020" y="95" width="140" height="230" fill="none" stroke="var(--grid-line)" stroke-width="1.5" />
+      </svg>
+
+      <div class="bc-hero-left">
+        <span class="bc-kicker" id="hero-kicker">Primary Paired Difference</span>
+        <p class="bc-hero-numeral" id="hero-numeral">-0.0728</p>
+        <div class="bc-hero-unit" id="hero-unit">Brier error delta (Elo ordinal minus Poisson raw)</div>
+      </div>
+
+      <div class="bc-hero-right">
+        <div class="bc-chyron">
+          <p class="bc-chyron-label" id="chyron-label">95% Paired Bootstrap Verdict</p>
+          <h1 class="bc-verdict-h1" id="verdict-headline" data-verdict-headline>Loading verdict...</h1>
+        </div>
+        <div class="bc-hero-meta" id="hero-meta"></div>
+      </div>
+    </section>
+
+    <section class="bc-deck" aria-labelledby="gauge-heading">
+      <div class="bc-deck-head">
+        <div>
+          <h2 class="bc-deck-title" id="gauge-heading">Paired-Bootstrap Stadium Gauge</h2>
+          <p class="bc-deck-sub">Mean loss difference with 95% date-blocked bootstrap intervals. Negative values indicate lower error than the baseline; intervals crossing 0.000 are statistically inconclusive.</p>
+        </div>
+        <button class="bc-btn" type="button" data-table-toggle="gauge-table-wrap" aria-expanded="false">View as table</button>
+      </div>
+      <div class="bc-svg-wrap" id="gauge-chart"></div>
+      <div class="bc-inspector" id="gauge-inspector" aria-live="polite">Select or focus the gauge to inspect individual interval bounds.</div>
+      <div class="bc-table-wrap" id="gauge-table-wrap" hidden></div>
+    </section>
+
+    <section class="bc-deck" aria-labelledby="tower-heading">
+      <div class="bc-deck-head">
+        <div>
+          <h2 class="bc-deck-title" id="tower-heading">Timing Tower Scoreboard</h2>
+          <p class="bc-deck-sub">Walk-forward error ranking on identical fixtures. Shorter Brier bars indicate stronger probabilistic accuracy.</p>
+        </div>
+        <button class="bc-btn" type="button" data-table-toggle="scoreboard-table-wrap" aria-expanded="false">View as table</button>
+      </div>
+      <div class="bc-tower" id="timing-tower"></div>
+      <div class="bc-table-wrap" id="scoreboard-table-wrap" hidden></div>
+    </section>
+
+    <section class="bc-two-col" aria-label="Yearly splits and model diagnostic">
+      <div class="bc-deck" id="yearly-deck">
+        <div class="bc-deck-head">
+          <div>
+            <h2 class="bc-deck-title" id="yearly-heading">Yearly Split Chyrons</h2>
+            <p class="bc-deck-sub" id="yearly-sub">Per-year paired Brier difference against the legacy champion.</p>
+          </div>
+        </div>
+        <div class="bc-year-list" id="yearly-list"></div>
+      </div>
+
+      <div class="bc-deck">
+        <div class="bc-deck-head">
+          <div>
+            <h2 class="bc-deck-title" id="diagnostic-heading">Outcome Calibration Summary</h2>
+            <p class="bc-deck-sub" id="diagnostic-sub">Mean predicted outcome shares against observed frequencies.</p>
+          </div>
+        </div>
+        <div id="diagnostic-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bc-footer">
+    <div class="bc-footer-inner">
+      <div>
+        <strong>Sources and Reproduction:</strong>
+        Data from <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0) and
+        <a href="https://github.com/sportsdataverse/hoopR-nba-data">hoopR-nba-data</a> (CC BY 4.0).
+        Reproduce active view: <code id="footer-cmd">python scripts/validate_soccer.py</code>
+      </div>
+      <div>
+        <strong>Statistical Notice:</strong>
+        ALTTEZ Predictive is a walk-forward research and engineering project. Output is a statistical measurement, not betting or financial advice.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/overview.js"></script>
+</body>
+</html>
