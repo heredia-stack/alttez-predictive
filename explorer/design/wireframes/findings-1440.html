@@ -55,7 +55,7 @@
               <tr>
                 <td>NBA Elo vs closing line</td>
                 <td>MOV Elo adds signal beyond sportsbook closing lines.</td>
-                <td>Beats vanilla Elo (-0.0055 log loss) but trails closing line (+0.0245 [+0.0202, +0.0288]); blend puts ~0 weight on Elo.</td>
+                <td>Cuts log loss by 0.0055 [-0.0078, -0.0032] vs vanilla Elo, but trails closing line (+0.0245 [+0.0202, +0.0288]); blend puts ~0 weight on Elo.</td>
                 <td>Served model defers to market blend when a line exists; Elo + Platt covers unlined games only.</td>
               </tr>
               <tr>

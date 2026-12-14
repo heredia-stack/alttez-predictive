@@ -1,4 +1,5 @@
 import { renderDotIntervalChart } from "./charts.js";
+import { formatDiffHeadline } from "./verdict.js";
 
 const state = {
   data: null,
@@ -90,13 +91,29 @@ function populateModelFilter(view) {
 
 function buildHeadline(view) {
   const v = view.verdict;
-  if (view.id === "soccer_heldout") {
-    return `${v.leadModel} beat ${v.vsModel} by ${v.brierDiff.toFixed(4)} Brier on ${view.matchesScored.toLocaleString("en-US")} held-out matches (${view.period})`;
+  const primary = view.comparisons.find((c) => c.id === v.primaryComparisonId) || view.comparisons[0];
+  return formatDiffHeadline({
+    leadModel: v.leadModel,
+    vsModel: v.vsModel,
+    metricName: view.metricName,
+    mean: primary.mean,
+    low: primary.low,
+    high: primary.high,
+    scope: view.scope,
+  });
+}
+
+function buildLead(view) {
+  const v = view.verdict;
+  if (v.secondaryComparisonId) {
+    const primary = view.comparisons.find((c) => c.id === v.primaryComparisonId);
+    const secondary = view.comparisons.find((c) => c.id === v.secondaryComparisonId);
+    if (primary && secondary && primary.mean !== 0) {
+      const pct = Math.round((Math.abs(secondary.mean) / Math.abs(primary.mean)) * 100);
+      return `${v.leadModel}'s edge over plain Elo is ${fmtSigned(secondary.mean)} ${view.metricName} [${fmtSigned(secondary.low)}, ${fmtSigned(secondary.high)}], about ${pct}% of the gap to ${v.vsModel}.`;
+    }
   }
-  if (view.id === "soccer_diagnosis") {
-    return `${v.leadModel} lost to ${v.vsModel} by +${v.brierDiff.toFixed(4)} Brier across ${view.matchesScored.toLocaleString("en-US")} matches (${view.period})`;
-  }
-  return `${v.leadModel} trails the ${v.vsModel} by +${v.logLossDiff.toFixed(4)} log loss across ${view.matchesScored.toLocaleString("en-US")} NBA games`;
+  return v.note;
 }
 
 function render() {
@@ -104,7 +121,7 @@ function render() {
   const view = getFilteredView();
 
   els.verdict.textContent = buildHeadline(rawView);
-  els.lead.textContent = rawView.verdict.note;
+  els.lead.textContent = buildLead(rawView);
 
   els.sportBtns.forEach((btn) => {
     const active = btn.dataset.viewId === state.viewId;

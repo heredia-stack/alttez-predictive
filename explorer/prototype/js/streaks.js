@@ -1,4 +1,5 @@
 import { renderStreakStrip, renderNullBandChart } from "./charts.js";
+import { formatBandHeadline } from "./verdict.js";
 
 const state = {
   payload: null,
@@ -32,11 +33,13 @@ function currentDataset() {
 }
 
 function buildHeadline(ds) {
-  const lh = ds.longestHit;
-  const band = ds.nullBand.hit;
-  const status = lh.insideNullBand ? "sits inside" : "falls outside";
-  const pct = Math.round(ds.meanProb * 100);
-  return `A ${lh.length}-game hit run ${status} the ${band.p05}-to-${band.p95} chance band for a ${pct}% ${ds.modelLabel} sample`;
+  return formatBandHeadline({
+    observed: ds.longestHit.length,
+    p05: ds.nullBand.hit.p05,
+    p95: ds.nullBand.hit.p95,
+    meanProb: ds.meanProb,
+    modelLabel: ds.modelLabel,
+  });
 }
 
 function updateInspector(ds, idx, evt, moveFocus) {
