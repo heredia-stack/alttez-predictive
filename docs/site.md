@@ -1,6 +1,6 @@
 # Showcase site
 
-A static site on GitHub Pages at https://julianhr-ops.github.io/alttez-predictive/. It has no backend, no secrets and makes no external requests. All numbers come from JSON data files generated at build time, so the pages and the pipeline cannot disagree.
+A static site on GitHub Pages at https://heredia-stack.github.io/alttez-predictive/. It has no backend, no secrets and makes no external requests. All numbers come from JSON data files generated at build time, so the pages and the pipeline cannot disagree.
 
 ## How it is built
 

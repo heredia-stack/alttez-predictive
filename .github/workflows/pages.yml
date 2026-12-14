@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   refresh-ledger:
-    if: github.repository == 'julianhr-ops/alttez-predictive'
+    if: github.repository == 'heredia-stack/alttez-predictive'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -114,7 +114,7 @@ jobs:
           retention-days: 1
 
   build-site:
-    if: github.repository == 'julianhr-ops/alttez-predictive'
+    if: github.repository == 'heredia-stack/alttez-predictive'
     needs: refresh-ledger
     runs-on: ubuntu-latest
     permissions:
@@ -162,7 +162,7 @@ jobs:
           path: site_out
 
   deploy:
-    if: github.repository == 'julianhr-ops/alttez-predictive' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.repository == 'heredia-stack/alttez-predictive' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build-site
     runs-on: ubuntu-latest
     permissions:

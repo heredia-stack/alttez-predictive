@@ -24,8 +24,8 @@ SITE_DIR = ROOT / "site"
 TEMPLATE_DIR = SITE_DIR / "templates"
 ASSET_DIR = SITE_DIR / "assets"
 
-REPO_URL = "https://github.com/julianhr-ops/alttez-predictive"
-SITE_URL = "https://julianhr-ops.github.io/alttez-predictive/"
+REPO_URL = "https://github.com/heredia-stack/alttez-predictive"
+SITE_URL = "https://heredia-stack.github.io/alttez-predictive/"
 SOCCER_SOURCE_NOTE = "martj42/international_results (CC0)"
 
 DATA_FILES = (
