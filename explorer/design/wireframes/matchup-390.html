@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matchup (390 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-390">
+    <div class="container-mobile">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-390.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-390.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-390.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-390.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-390.html" aria-current="page">Matchup</a></li>
+            <li><a class="nav-link" href="findings-390.html">Findings</a></li>
+            <li><a class="nav-link" href="method-390.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="stack">
+        <div>
+          <h1 class="verdict-mobile">In 100 similar matches: 48 Home wins, 22 Draws, 30 Away wins</h1>
+          <div class="sample-banner" role="note">Sample matchup data for design review.</div>
+        </div>
+
+        <section class="panel">
+          <h2 class="section-heading-mobile">1X2 frequency bar and table</h2>
+          <svg class="chart-svg" viewBox="0 0 320 90" role="img" aria-label="1X2 stacked bar mobile">
+            <rect x="0" y="16" width="154" height="28" fill="var(--color-accent)" />
+            <rect x="154" y="16" width="70" height="28" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="1.5" />
+            <rect x="224" y="16" width="96" height="28" fill="var(--color-grey-mid)" />
+            <line x1="140" y1="30" x2="168" y2="30" stroke="var(--color-ink)" stroke-width="2" />
+            <line x1="212" y1="30" x2="236" y2="30" stroke="var(--color-ink)" stroke-width="2" />
+            <text x="77" y="64" text-anchor="middle" class="svg-label-strong">Home 48</text>
+            <text x="189" y="64" text-anchor="middle" class="svg-label">Draw 22</text>
+            <text x="272" y="64" text-anchor="middle" class="svg-label">Away 30</text>
+          </svg>
+          <table class="data-table">
+            <thead>
+              <tr><th>Outcome</th><th class="num">Of 100</th><th class="num">Sensitivity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Home win (1)</td><td class="num">48</td><td class="num">0.44 to 0.52</td></tr>
+              <tr><td>Draw (X)</td><td class="num">22</td><td class="num">0.20 to 0.24</td></tr>
+              <tr><td>Away win (2)</td><td class="num">30</td><td class="num">0.26 to 0.34</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (390 px). Sample matchup data for design review.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

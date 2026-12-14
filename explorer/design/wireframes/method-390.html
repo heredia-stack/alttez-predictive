@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method (390 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-390">
+    <div class="container-mobile">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-390.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-390.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-390.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-390.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-390.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-390.html">Findings</a></li>
+            <li><a class="nav-link" href="method-390.html" aria-current="page">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="stack">
+        <h1 class="verdict-mobile">Walk-forward splits and date-block bootstrap</h1>
+        <section class="panel">
+          <p><strong>Walk-forward:</strong> Ratings and calibrators use strictly earlier dates only. Soccer 2023 to 2025 (3,191 matches) was held out from candidate selection.</p>
+          <p><strong>Bootstrap:</strong> 2,000 date-block resamples, seed 0. A difference counts only when its 95% interval excludes zero.</p>
+          <p><span class="mono-cmd">python scripts/nba_validate.py</span></p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (390 px). Statistical research only, not betting advice.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview (390 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-390">
+    <div class="container-mobile">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-390.html" aria-current="page">Overview</a></li>
+            <li><a class="nav-link" href="calibration-390.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-390.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-390.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-390.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-390.html">Findings</a></li>
+            <li><a class="nav-link" href="method-390.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="stack">
+        <div>
+          <h1 class="verdict-mobile">Legacy soccer Poisson lost to plain Elo, and NBA Elo does not beat the closing line</h1>
+          <p class="chart-subtitle">Walk-forward validation with 95% paired date-block bootstrap intervals.</p>
+          <div class="control-bar" role="group" aria-label="Sport filter">
+            <button type="button" class="control-btn is-active">Soccer 1X2</button>
+            <button type="button" class="control-btn">NBA</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <h2 class="section-heading-mobile">Paired Brier difference (95% CI)</h2>
+          <p class="chart-subtitle">Negative = first model better. Hollow = crosses zero.</p>
+          <svg class="chart-svg" viewBox="0 0 358 220" role="img" aria-label="Paired Brier differences mobile">
+            <line x1="185" y1="18" x2="185" y2="188" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="3 3" />
+            <text x="185" y="12" text-anchor="middle" class="svg-label">0.000</text>
+            <line x1="75" y1="188" x2="295" y2="188" stroke="var(--color-border)" stroke-width="1" />
+            <text x="75" y="206" text-anchor="middle" class="svg-label">-0.10</text>
+            <text x="185" y="206" text-anchor="middle" class="svg-label">0.00</text>
+            <text x="295" y="206" text-anchor="middle" class="svg-label">+0.10</text>
+
+            <text x="0" y="34" class="svg-label-strong">Elo ord. vs Poisson (-0.0728)</text>
+            <line x1="93" y1="46" x2="116" y2="46" stroke="var(--color-accent)" stroke-width="2" />
+            <circle cx="105" cy="46" r="5" fill="var(--color-accent)" />
+            <text x="130" y="50" class="svg-accent-note">Clear Elo gain</text>
+
+            <text x="0" y="74" class="svg-label">Elo ord. vs Elo only (-0.0015)</text>
+            <circle cx="183" cy="86" r="4" fill="var(--color-ink)" />
+
+            <text x="0" y="114" class="svg-label">Poisson vs Elo only (+0.0663)</text>
+            <line x1="249" y1="126" x2="266" y2="126" stroke="var(--color-grey-mid)" stroke-width="2" />
+            <circle cx="258" cy="126" r="4" fill="var(--color-ink)" />
+
+            <text x="0" y="154" class="svg-label">NBA blend vs market (+0.0004)</text>
+            <circle cx="186" cy="166" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
+          </svg>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-heading-mobile">Soccer 2023 to 2025 (3,191 matches)</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Brier</th>
+                <th class="num">Log loss</th>
+                <th class="num">Acc</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Uniform</td><td class="num">0.6667</td><td class="num">1.0986</td><td class="num">0.467</td></tr>
+              <tr><td>Base rate</td><td class="num">0.6381</td><td class="num">1.0569</td><td class="num">0.467</td></tr>
+              <tr><td>Poisson raw</td><td class="num">0.5855</td><td class="num">0.9812</td><td class="num">0.522</td></tr>
+              <tr><td>Elo only</td><td class="num">0.5142</td><td class="num">0.8714</td><td class="num">0.599</td></tr>
+              <tr class="is-accent"><td>Elo ordinal</td><td class="num">0.5127</td><td class="num">0.8700</td><td class="num">0.602</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (390 px). Statistical research only, not betting advice.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

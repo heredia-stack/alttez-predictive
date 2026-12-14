@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Findings (390 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-390">
+    <div class="container-mobile">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-390.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-390.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-390.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-390.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-390.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-390.html" aria-current="page">Findings</a></li>
+            <li><a class="nav-link" href="method-390.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="stack">
+        <h1 class="verdict-mobile">Every defect and negative result stays on the public ledger</h1>
+
+        <article class="panel">
+          <h2 class="section-heading-mobile">Legacy Poisson soccer champion</h2>
+          <p><strong>Claimed:</strong> Goal-matrix Poisson serves best 1X2.</p>
+          <p><strong>Measured:</strong> Lost to plain Elo on 7,611 matches (+0.0663 Brier); draw rate 0.281 vs 0.233 observed.</p>
+          <p><strong>Changed:</strong> Replaced by Elo ordinal (-0.0728 Brier on 2023 to 2025).</p>
+        </article>
+
+        <article class="panel">
+          <h2 class="section-heading-mobile">NBA Elo vs closing line</h2>
+          <p><strong>Claimed:</strong> MOV Elo adds signal over closing lines.</p>
+          <p><strong>Measured:</strong> Trails closing line (+0.0245 log loss); blend puts ~0 weight on Elo.</p>
+          <p><strong>Changed:</strong> Market blend serves lined games; Elo + Platt serves unlined games only.</p>
+        </article>
+
+        <article class="panel">
+          <h2 class="section-heading-mobile">Duplicate prediction rows</h2>
+          <p><strong>Measured:</strong> 45% duplicate rows (626 for 346 matches).</p>
+          <p><strong>Changed:</strong> select_latest_pre_kickoff enforces one row per match and version.</p>
+        </article>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (390 px). Sources: validation_soccer.md, nba.md, model-history.md.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

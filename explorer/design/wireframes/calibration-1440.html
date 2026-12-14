@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html" aria-current="page">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Poisson over-predicts draws across the board; Elo ordinal tracks observed frequencies</h1>
+        <p class="lead">Reliability diagrams compare predicted probability against observed frequency across 3,191 held-out soccer matches (2023 to 2025), paired with match counts per bin so sparse bins are visible.</p>
+
+        <section class="grid-3 panel" aria-label="Outcome class reliability diagrams">
+          <div>
+            <h2 class="chart-title">Home win (H): observed 0.467</h2>
+            <p class="chart-subtitle">Elo ordinal 0.476 mean; Poisson raw 0.451</p>
+            <svg class="chart-svg" viewBox="0 0 320 310" role="img" aria-label="Home win reliability diagram">
+              <polygon points="36,200 296,20 296,36 36,216" fill="var(--color-grey-soft)" />
+              <line x1="36" y1="200" x2="296" y2="20" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="36" y1="200" x2="296" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <line x1="36" y1="20" x2="36" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <polyline points="54,186 106,151 158,112 210,76 262,40" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <polyline points="54,178 106,144 158,120 210,94 262,58" fill="none" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="242" y="34" class="svg-label-strong">Elo ordinal</text>
+              <text x="220" y="72" class="svg-label">Poisson raw</text>
+              <!-- Bin histogram -->
+              <rect x="46" y="232" width="16" height="36" fill="var(--color-grey-mid)" />
+              <rect x="98" y="220" width="16" height="48" fill="var(--color-grey-mid)" />
+              <rect x="150" y="216" width="16" height="52" fill="var(--color-grey-mid)" />
+              <rect x="202" y="226" width="16" height="42" fill="var(--color-grey-mid)" />
+              <rect x="254" y="242" width="16" height="26" fill="var(--color-grey-mid)" />
+              <text x="36" y="286" class="svg-label">0.0</text>
+              <text x="166" y="286" text-anchor="middle" class="svg-label">Predicted p (H)</text>
+              <text x="296" y="286" text-anchor="end" class="svg-label">1.0</text>
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="chart-title">Draw (D): observed 0.233</h2>
+            <p class="chart-subtitle">Poisson mean 0.283 vs Elo ordinal 0.224</p>
+            <svg class="chart-svg" viewBox="0 0 320 310" role="img" aria-label="Draw reliability diagram">
+              <polygon points="36,200 296,20 296,36 36,216" fill="var(--color-grey-soft)" />
+              <line x1="36" y1="200" x2="296" y2="20" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="36" y1="200" x2="296" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <line x1="36" y1="20" x2="36" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <polyline points="54,185 100,155 148,125 190,104" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <!-- Real Poisson draw points from docs/validation_soccer.md: 0.44 -> 29%, 0.53 -> 23% -->
+              <polyline points="62,175 110,148 150,148 174,159" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-dasharray="4 3" />
+              <circle cx="150" cy="148" r="4" fill="var(--color-accent)" />
+              <circle cx="174" cy="159" r="4" fill="var(--color-accent)" />
+              <text x="132" y="180" class="svg-accent-note">Poisson flat: 0.44->29%, 0.53->23%</text>
+              <!-- Bin histogram -->
+              <rect x="46" y="222" width="16" height="46" fill="var(--color-grey-mid)" />
+              <rect x="98" y="216" width="16" height="52" fill="var(--color-grey-mid)" />
+              <rect x="150" y="246" width="16" height="22" fill="var(--color-grey-mid)" />
+              <rect x="202" y="260" width="16" height="8" fill="var(--color-grey-mid)" />
+              <text x="36" y="286" class="svg-label">0.0</text>
+              <text x="166" y="286" text-anchor="middle" class="svg-label">Predicted p (D)</text>
+              <text x="296" y="286" text-anchor="end" class="svg-label">1.0</text>
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="chart-title">Away win (A): observed 0.300</h2>
+            <p class="chart-subtitle">Elo ordinal 0.300 mean; Poisson raw 0.266</p>
+            <svg class="chart-svg" viewBox="0 0 320 310" role="img" aria-label="Away win reliability diagram">
+              <polygon points="36,200 296,20 296,36 36,216" fill="var(--color-grey-soft)" />
+              <line x1="36" y1="200" x2="296" y2="20" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="36" y1="200" x2="296" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <line x1="36" y1="20" x2="36" y2="200" stroke="var(--color-border)" stroke-width="1" />
+              <polyline points="54,187 106,154 158,116 210,78 262,42" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <polyline points="54,180 106,142 158,108 210,82 262,56" fill="none" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="240" y="34" class="svg-label-strong">Elo ordinal</text>
+              <text x="218" y="70" class="svg-label">Poisson raw</text>
+              <!-- Bin histogram -->
+              <rect x="46" y="220" width="16" height="48" fill="var(--color-grey-mid)" />
+              <rect x="98" y="226" width="16" height="42" fill="var(--color-grey-mid)" />
+              <rect x="150" y="236" width="16" height="32" fill="var(--color-grey-mid)" />
+              <rect x="202" y="246" width="16" height="22" fill="var(--color-grey-mid)" />
+              <rect x="254" y="256" width="16" height="12" fill="var(--color-grey-mid)" />
+              <text x="36" y="286" class="svg-label">0.0</text>
+              <text x="166" y="286" text-anchor="middle" class="svg-label">Predicted p (A)</text>
+              <text x="296" y="286" text-anchor="end" class="svg-label">1.0</text>
+            </svg>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-heading">Mean predicted vs observed class shares (2023 to 2025, n = 3,191)</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Series</th>
+                <th class="num">Home (H)</th>
+                <th class="num">Draw (D)</th>
+                <th class="num">Away (A)</th>
+                <th class="num">ECE H / D / A</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="is-highlight"><td>Observed frequency</td><td class="num">0.467</td><td class="num">0.233</td><td class="num">0.300</td><td class="num">-</td></tr>
+              <tr><td>Elo ordinal draw (served)</td><td class="num">0.476</td><td class="num">0.224</td><td class="num">0.300</td><td class="num">0.021 / 0.020 / 0.019</td></tr>
+              <tr><td>Poisson raw (legacy)</td><td class="num">0.451</td><td class="num">0.283</td><td class="num">0.266</td><td class="num">0.020 / 0.050 / 0.039</td></tr>
+            </tbody>
+          </table>
+          <p class="note-line">Source: docs/validation_soccer.md. Bin curves show illustrative bin profiles anchored to the reported class means and documented 0.44 / 0.53 draw points.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Statistical research only, not betting advice.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

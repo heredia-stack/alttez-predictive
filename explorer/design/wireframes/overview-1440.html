@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html" aria-current="page">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Legacy soccer Poisson lost to plain Elo, and NBA Elo does not beat the closing line</h1>
+        <p class="lead">Every model is scored walk-forward against simple baselines on identical matches with paired date-block bootstrap 95% intervals. A difference counts only when its interval excludes zero.</p>
+
+        <div class="control-bar" role="group" aria-label="Sport filter">
+          <button type="button" class="control-btn is-active">Soccer 1X2 (2023 to 2025)</button>
+          <button type="button" class="control-btn">NBA (2020-21 to 2025-26)</button>
+        </div>
+
+        <section class="grid-2 panel" aria-label="Scoreboard and paired differences">
+          <div>
+            <h2 class="chart-title">Held-out soccer 1X2 scoreboard (3,191 matches)</h2>
+            <p class="chart-subtitle">Untouched 2023 to 2025 test years. Lower Brier, RPS, and log loss are better.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Brier</th>
+                  <th class="num">RPS</th>
+                  <th class="num">Log loss</th>
+                  <th class="num">Acc</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Uniform (1/3 each)</td>
+                  <td class="num">0.6667</td>
+                  <td class="num">0.2389</td>
+                  <td class="num">1.0986</td>
+                  <td class="num">0.467</td>
+                </tr>
+                <tr>
+                  <td>Base rate</td>
+                  <td class="num">0.6381</td>
+                  <td class="num">0.2295</td>
+                  <td class="num">1.0569</td>
+                  <td class="num">0.467</td>
+                </tr>
+                <tr>
+                  <td>Poisson raw (legacy)</td>
+                  <td class="num">0.5855</td>
+                  <td class="num">0.2014</td>
+                  <td class="num">0.9812</td>
+                  <td class="num">0.522</td>
+                </tr>
+                <tr>
+                  <td>Poisson + temperature</td>
+                  <td class="num">0.5862</td>
+                  <td class="num">0.2015</td>
+                  <td class="num">0.9821</td>
+                  <td class="num">0.522</td>
+                </tr>
+                <tr>
+                  <td>Elo only (baseline)</td>
+                  <td class="num">0.5142</td>
+                  <td class="num">0.1700</td>
+                  <td class="num">0.8714</td>
+                  <td class="num">0.599</td>
+                </tr>
+                <tr class="is-accent">
+                  <td>Elo ordinal draw (served)</td>
+                  <td class="num">0.5127</td>
+                  <td class="num">0.1694</td>
+                  <td class="num">0.8700</td>
+                  <td class="num">0.602</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="note-line">Source: docs/validation_soccer.md. Uniform and base rate always pick Home (0.467 share).</p>
+          </div>
+
+          <div>
+            <h2 class="chart-title">Paired Brier differences with 95% bootstrap intervals</h2>
+            <p class="chart-subtitle">Model minus baseline; negative values mean the first model is better. Hollow circles cross zero.</p>
+            <svg class="chart-svg" viewBox="0 0 600 245" role="img" aria-label="Paired Brier difference dot and interval plot">
+              <line x1="310" y1="22" x2="310" y2="195" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="3 3" />
+              <text x="310" y="14" text-anchor="middle" class="svg-label">0.000 (no difference)</text>
+
+              <line x1="190" y1="195" x2="430" y2="195" stroke="var(--color-border)" stroke-width="1" />
+              <text x="190" y="212" text-anchor="middle" class="svg-label">-0.10</text>
+              <text x="250" y="212" text-anchor="middle" class="svg-label">-0.05</text>
+              <text x="310" y="212" text-anchor="middle" class="svg-label">0.00</text>
+              <text x="370" y="212" text-anchor="middle" class="svg-label">+0.05</text>
+              <text x="430" y="212" text-anchor="middle" class="svg-label">+0.10</text>
+
+              <!-- Row 1: Elo ordinal vs Poisson raw -0.0728 [-0.0836, -0.0623] -->
+              <text x="0" y="48" class="svg-label-strong">Elo ordinal vs Poisson raw</text>
+              <line x1="210" y1="44" x2="235" y2="44" stroke="var(--color-accent)" stroke-width="2" />
+              <line x1="210" y1="40" x2="210" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
+              <line x1="235" y1="40" x2="235" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
+              <circle cx="223" cy="44" r="5" fill="var(--color-accent)" />
+              <text x="442" y="48" class="svg-label-strong">-0.0728 [-0.0836, -0.0623]</text>
+              <text x="192" y="28" class="svg-accent-note">Clear gain from Elo</text>
+
+              <!-- Row 2: Elo ordinal vs Elo only -0.0015 [-0.0025, -0.0004] -->
+              <text x="0" y="84" class="svg-label">Elo ordinal vs Elo only</text>
+              <line x1="307" y1="80" x2="310" y2="80" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="308" cy="80" r="4" fill="var(--color-ink)" />
+              <text x="442" y="84" class="svg-label">-0.0015 [-0.0025, -0.0004]</text>
+
+              <!-- Row 3: Poisson raw vs Elo only +0.0663 [+0.0585, +0.0735] (2018-2025) -->
+              <text x="0" y="120" class="svg-label">Poisson raw vs Elo only</text>
+              <line x1="380" y1="116" x2="398" y2="116" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <line x1="380" y1="112" x2="380" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+              <line x1="398" y1="112" x2="398" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+              <circle cx="390" cy="116" r="4" fill="var(--color-ink)" />
+              <text x="442" y="120" class="svg-label">+0.0663 [+0.0585, +0.0735]</text>
+
+              <!-- Row 4: Poisson + temp vs Poisson raw +0.0000 [-0.0007, +0.0007] -->
+              <text x="0" y="156" class="svg-label">Poisson temp vs raw</text>
+              <line x1="309" y1="152" x2="311" y2="152" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="310" cy="152" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <text x="442" y="156" class="svg-label">+0.0000 [-0.0007, +0.0007]</text>
+
+              <!-- Row 5: NBA blend vs market close +0.0004 [-0.0000, +0.0008] -->
+              <text x="0" y="186" class="svg-label">NBA blend vs market</text>
+              <line x1="310" y1="182" x2="311" y2="182" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="311" cy="182" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <text x="442" y="186" class="svg-label">+0.0004 [-0.0000, +0.0008]</text>
+            </svg>
+            <p class="note-line">Hollow circle indicates interval crosses zero (no measurable difference).</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="NBA summary">
+          <h2 class="section-heading">NBA walk-forward summary (7,764 lined games, 2020-21 to 2025-26)</h2>
+          <p class="chart-subtitle">MOV Elo improves on vanilla Elo (-0.0055 [-0.0078, -0.0032] log loss), but trails the closing line (+0.0245 [+0.0202, +0.0288]).</p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Brier</th>
+                <th class="num">Log loss</th>
+                <th class="num">Accuracy</th>
+                <th class="num">ECE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Constant home rate</td><td class="num">0.2473</td><td class="num">0.6878</td><td class="num">0.554</td><td class="num">0.011</td></tr>
+              <tr><td>Vanilla Elo</td><td class="num">0.2199</td><td class="num">0.6295</td><td class="num">0.646</td><td class="num">0.013</td></tr>
+              <tr><td>MOV Elo + Platt</td><td class="num">0.2173</td><td class="num">0.6238</td><td class="num">0.652</td><td class="num">0.012</td></tr>
+              <tr><td>Elo + market blend (served when lined)</td><td class="num">0.2070</td><td class="num">0.6004</td><td class="num">0.679</td><td class="num">0.010</td></tr>
+              <tr class="is-highlight"><td>Market closing line</td><td class="num">0.2067</td><td class="num">0.5995</td><td class="num">0.678</td><td class="num">0.012</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Statistical research only, not betting or financial advice. Data: martj42/international_results (CC0), sportsdataverse/hoopR-nba-data (CC BY 4.0).</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

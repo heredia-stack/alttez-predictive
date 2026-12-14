@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streaks (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html" aria-current="page">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">A nine-game hit run sits inside chance for a 65% NBA model</h1>
+        <p class="lead">Before reading a hot streak as skill, compare the longest consecutive hit or miss run against the 5th to 95th percentile null band generated from the model's own predicted probabilities.</p>
+
+        <div class="sample-banner" role="note">
+          Sample data for design review only. The per-game strip and team runs below use deterministic synthetic sequences until the live snapshot JSON is wired.
+        </div>
+
+        <section class="panel">
+          <h2 class="chart-title">Per-game hit and miss strip (60 consecutive games, sample sequence)</h2>
+          <p class="chart-subtitle">Upward solid bars are hits; downward outlined bars are misses. Bar height scales with predicted confidence.</p>
+          <svg class="chart-svg" viewBox="0 0 960 170" role="img" aria-label="Hit and miss strip with longest run bracket">
+            <line x1="20" y1="84" x2="940" y2="84" stroke="var(--color-grey-mid)" stroke-width="1" />
+            <!-- Longest run bracket (games 19 to 27 = 9 hits) -->
+            <polyline points="296,24 296,18 424,18 424,24" fill="none" stroke="var(--color-accent)" stroke-width="2" />
+            <text x="360" y="13" text-anchor="middle" class="svg-accent-note">Longest run: 9 hits</text>
+
+            <!-- Sample hits (upward solid) and misses (downward outlined) -->
+            <rect x="24" y="48" width="10" height="36" fill="var(--color-ink)" />
+            <rect x="39" y="54" width="10" height="30" fill="var(--color-ink)" />
+            <rect x="54" y="84" width="10" height="26" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="69" y="42" width="10" height="42" fill="var(--color-ink)" />
+            <rect x="84" y="52" width="10" height="32" fill="var(--color-ink)" />
+            <rect x="99" y="46" width="10" height="38" fill="var(--color-ink)" />
+            <rect x="114" y="84" width="10" height="22" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="129" y="84" width="10" height="30" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="144" y="44" width="10" height="40" fill="var(--color-ink)" />
+            <rect x="159" y="56" width="10" height="28" fill="var(--color-ink)" />
+            <rect x="174" y="84" width="10" height="24" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="189" y="48" width="10" height="36" fill="var(--color-ink)" />
+            <rect x="204" y="52" width="10" height="32" fill="var(--color-ink)" />
+            <rect x="219" y="40" width="10" height="44" fill="var(--color-ink)" />
+            <rect x="234" y="84" width="10" height="20" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="249" y="54" width="10" height="30" fill="var(--color-ink)" />
+            <rect x="264" y="84" width="10" height="28" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="279" y="84" width="10" height="24" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <!-- 9-hit run -->
+            <rect x="294" y="44" width="10" height="40" fill="var(--color-ink)" />
+            <rect x="309" y="38" width="10" height="46" fill="var(--color-ink)" />
+            <rect x="324" y="46" width="10" height="38" fill="var(--color-ink)" />
+            <rect x="339" y="50" width="10" height="34" fill="var(--color-ink)" />
+            <rect x="354" y="36" width="10" height="48" fill="var(--color-ink)" />
+            <rect x="369" y="42" width="10" height="42" fill="var(--color-ink)" />
+            <rect x="384" y="48" width="10" height="36" fill="var(--color-ink)" />
+            <rect x="399" y="40" width="10" height="44" fill="var(--color-ink)" />
+            <rect x="414" y="52" width="10" height="32" fill="var(--color-ink)" />
+            <!-- Remaining games -->
+            <rect x="429" y="84" width="10" height="30" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="444" y="46" width="10" height="38" fill="var(--color-ink)" />
+            <rect x="459" y="50" width="10" height="34" fill="var(--color-ink)" />
+            <rect x="474" y="84" width="10" height="24" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="489" y="44" width="10" height="40" fill="var(--color-ink)" />
+            <rect x="504" y="52" width="10" height="32" fill="var(--color-ink)" />
+            <rect x="519" y="48" width="10" height="36" fill="var(--color-ink)" />
+            <rect x="534" y="84" width="10" height="28" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="549" y="84" width="10" height="20" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="564" y="40" width="10" height="44" fill="var(--color-ink)" />
+            <rect x="579" y="46" width="10" height="38" fill="var(--color-ink)" />
+            <rect x="594" y="54" width="10" height="30" fill="var(--color-ink)" />
+            <rect x="609" y="84" width="10" height="26" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+            <rect x="624" y="44" width="10" height="40" fill="var(--color-ink)" />
+            <rect x="639" y="48" width="10" height="36" fill="var(--color-ink)" />
+
+            <text x="24" y="148" class="svg-label">Game 1</text>
+            <text x="360" y="148" text-anchor="middle" class="svg-label">Game 23</text>
+            <text x="649" y="148" text-anchor="end" class="svg-label">Game 42 (truncated preview)</text>
+          </svg>
+        </section>
+
+        <section class="grid-2 panel">
+          <div>
+            <h2 class="chart-title">Observed longest run vs chance null band (5th to 95th pct)</h2>
+            <p class="chart-subtitle">Simulated from 2,000 independent Bernoulli draws using the model's probabilities.</p>
+            <svg class="chart-svg" viewBox="0 0 520 130" role="img" aria-label="Null band comparison">
+              <line x1="160" y1="96" x2="480" y2="96" stroke="var(--color-border)" stroke-width="1" />
+              <text x="160" y="114" text-anchor="middle" class="svg-label">0</text>
+              <text x="240" y="114" text-anchor="middle" class="svg-label">5</text>
+              <text x="320" y="114" text-anchor="middle" class="svg-label">10</text>
+              <text x="400" y="114" text-anchor="middle" class="svg-label">15</text>
+              <text x="480" y="114" text-anchor="middle" class="svg-label">20 games</text>
+
+              <!-- Longest hit streak: null band 6..13 (x=256..368), observed=9 (x=304) -->
+              <text x="0" y="38" class="svg-label-strong">Longest hit streak</text>
+              <rect x="256" y="24" width="112" height="22" fill="var(--color-grey-soft)" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="3 3" />
+              <circle cx="304" cy="35" r="5" fill="var(--color-ink)" />
+              <text x="376" y="38" class="svg-label">9 (null 6 to 13)</text>
+
+              <!-- Longest miss streak: null band 3..7 (x=208..272), observed=4 (x=224) -->
+              <text x="0" y="76" class="svg-label-strong">Longest miss streak</text>
+              <rect x="208" y="62" width="64" height="22" fill="var(--color-grey-soft)" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="3 3" />
+              <circle cx="224" cy="73" r="5" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="2" />
+              <text x="280" y="76" class="svg-label">4 (null 3 to 7)</text>
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="chart-title">Team runs (sample table)</h2>
+            <p class="chart-subtitle">Longest win, unbeaten, and losing runs over the sample window.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Team</th>
+                  <th class="num">Win run</th>
+                  <th class="num">Unbeaten</th>
+                  <th class="num">Losing run</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Sample Team A</td><td class="num">7</td><td class="num">11</td><td class="num">2</td></tr>
+                <tr><td>Sample Team B</td><td class="num">5</td><td class="num">9</td><td class="num">3</td></tr>
+                <tr><td>Sample Team C</td><td class="num">4</td><td class="num">6</td><td class="num">5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Sample sequence for design review only.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

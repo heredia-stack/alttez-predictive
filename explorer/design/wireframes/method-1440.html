@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html" aria-current="page">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Walk-forward splits, date-block bootstrap, and open reproduction</h1>
+        <p class="lead">Every number in this explorer comes from reproducible offline backtests where ratings, calibrators, and blend weights see only matches strictly before the target date.</p>
+
+        <section class="grid-2 panel">
+          <div>
+            <h2 class="section-heading">Validation protocol</h2>
+            <p><strong>Walk-forward splits:</strong> Soccer selection used 2018 to 2022 only (4,420 matches); 2023 to 2025 (3,191 matches) stayed untouched until the primary candidate was committed. 218 of 7,829 fixtures are excluded by the 5-match support gate.</p>
+            <p><strong>Paired bootstrap:</strong> <span class="mono-cmd">paired_bootstrap_diff</span> resamples per-game loss differences in match-date blocks (2,000 resamples, seed 0). A model wins only when the 95% interval excludes zero.</p>
+          </div>
+          <div>
+            <h2 class="section-heading">Reproduce locally</h2>
+            <p><span class="mono-cmd">python scripts/nba_validate.py</span></p>
+            <p><span class="mono-cmd">python scripts/validate_soccer.py --refit-days 1 --workers 10</span></p>
+            <p><strong>Data licenses:</strong> International football from <span class="mono-cmd">martj42/international_results</span> (CC0). NBA schedule and closing lines from <span class="mono-cmd">sportsdataverse/hoopR-nba-data</span> (CC BY 4.0). Live scoreboard odds from ESPN public JSON (no affiliation with NBA, ESPN, or DraftKings).</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). ALTTEZ Predictive is statistical research only, not betting or financial advice.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

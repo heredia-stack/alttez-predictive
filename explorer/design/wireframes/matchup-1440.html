@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matchup (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html" aria-current="page">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Read match probabilities as counts out of 100 similar games</h1>
+        <p class="lead">Natural frequencies keep the base rate visible. Select two teams and a venue to inspect the 1X2 distribution and rating sensitivity.</p>
+
+        <div class="sample-banner" role="note">
+          Sample data for design review only. Team ratings and matchup probabilities below are illustrative placeholders.
+        </div>
+
+        <div class="control-bar">
+          <label for="team-h">Home:</label>
+          <select id="team-h" class="control-select"><option>Sample Team A (Elo 1964)</option></select>
+          <label for="team-a">Away:</label>
+          <select id="team-a" class="control-select"><option>Sample Team B (Elo 1718)</option></select>
+          <button type="button" class="control-btn is-active">Home venue (+100 Elo)</button>
+          <button type="button" class="control-btn">Neutral venue (0)</button>
+        </div>
+
+        <section class="grid-2 panel">
+          <div>
+            <h2 class="chart-title">In 100 similar matches: 48 Home wins, 22 Draws, 30 Away wins</h2>
+            <p class="chart-subtitle">Grouped 10x10 outcome array: filled carmine circles = Home (48), ringed hollow = Draw (22), grey squares = Away (30).</p>
+            <svg class="chart-svg" viewBox="0 0 260 260" role="img" aria-label="10 by 10 outcome frequency dot array">
+              <defs>
+                <circle id="dot-h" r="7" fill="var(--color-accent)" />
+                <circle id="dot-d" r="6" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="2" />
+                <rect id="dot-a" x="-6" y="-6" width="12" height="12" fill="var(--color-grey-mid)" />
+              </defs>
+              <!-- Rows 0-3: 40 Home -->
+              <g transform="translate(20,20)">
+                <use href="#dot-h" x="0" y="0" /><use href="#dot-h" x="24" y="0" /><use href="#dot-h" x="48" y="0" /><use href="#dot-h" x="72" y="0" /><use href="#dot-h" x="96" y="0" /><use href="#dot-h" x="120" y="0" /><use href="#dot-h" x="144" y="0" /><use href="#dot-h" x="168" y="0" /><use href="#dot-h" x="192" y="0" /><use href="#dot-h" x="216" y="0" />
+                <use href="#dot-h" x="0" y="24" /><use href="#dot-h" x="24" y="24" /><use href="#dot-h" x="48" y="24" /><use href="#dot-h" x="72" y="24" /><use href="#dot-h" x="96" y="24" /><use href="#dot-h" x="120" y="24" /><use href="#dot-h" x="144" y="24" /><use href="#dot-h" x="168" y="24" /><use href="#dot-h" x="192" y="24" /><use href="#dot-h" x="216" y="24" />
+                <use href="#dot-h" x="0" y="48" /><use href="#dot-h" x="24" y="48" /><use href="#dot-h" x="48" y="48" /><use href="#dot-h" x="72" y="48" /><use href="#dot-h" x="96" y="48" /><use href="#dot-h" x="120" y="48" /><use href="#dot-h" x="144" y="48" /><use href="#dot-h" x="168" y="48" /><use href="#dot-h" x="192" y="48" /><use href="#dot-h" x="216" y="48" />
+                <use href="#dot-h" x="0" y="72" /><use href="#dot-h" x="24" y="72" /><use href="#dot-h" x="48" y="72" /><use href="#dot-h" x="72" y="72" /><use href="#dot-h" x="96" y="72" /><use href="#dot-h" x="120" y="72" /><use href="#dot-h" x="144" y="72" /><use href="#dot-h" x="168" y="72" /><use href="#dot-h" x="192" y="72" /><use href="#dot-h" x="216" y="72" />
+                <!-- Row 4: 8 Home + 2 Draw -->
+                <use href="#dot-h" x="0" y="96" /><use href="#dot-h" x="24" y="96" /><use href="#dot-h" x="48" y="96" /><use href="#dot-h" x="72" y="96" /><use href="#dot-h" x="96" y="96" /><use href="#dot-h" x="120" y="96" /><use href="#dot-h" x="144" y="96" /><use href="#dot-h" x="168" y="96" /><use href="#dot-d" x="192" y="96" /><use href="#dot-d" x="216" y="96" />
+                <!-- Rows 5-6: 20 Draw -->
+                <use href="#dot-d" x="0" y="120" /><use href="#dot-d" x="24" y="120" /><use href="#dot-d" x="48" y="120" /><use href="#dot-d" x="72" y="120" /><use href="#dot-d" x="96" y="120" /><use href="#dot-d" x="120" y="120" /><use href="#dot-d" x="144" y="120" /><use href="#dot-d" x="168" y="120" /><use href="#dot-d" x="192" y="120" /><use href="#dot-d" x="216" y="120" />
+                <use href="#dot-d" x="0" y="144" /><use href="#dot-d" x="24" y="144" /><use href="#dot-d" x="48" y="144" /><use href="#dot-d" x="72" y="144" /><use href="#dot-d" x="96" y="144" /><use href="#dot-d" x="120" y="144" /><use href="#dot-d" x="144" y="144" /><use href="#dot-d" x="168" y="144" /><use href="#dot-d" x="192" y="144" /><use href="#dot-d" x="216" y="144" />
+                <!-- Rows 7-9: 30 Away -->
+                <use href="#dot-a" x="0" y="168" /><use href="#dot-a" x="24" y="168" /><use href="#dot-a" x="48" y="168" /><use href="#dot-a" x="72" y="168" /><use href="#dot-a" x="96" y="168" /><use href="#dot-a" x="120" y="168" /><use href="#dot-a" x="144" y="168" /><use href="#dot-a" x="168" y="168" /><use href="#dot-a" x="192" y="168" /><use href="#dot-a" x="216" y="168" />
+                <use href="#dot-a" x="0" y="192" /><use href="#dot-a" x="24" y="192" /><use href="#dot-a" x="48" y="192" /><use href="#dot-a" x="72" y="192" /><use href="#dot-a" x="96" y="192" /><use href="#dot-a" x="120" y="192" /><use href="#dot-a" x="144" y="192" /><use href="#dot-a" x="168" y="192" /><use href="#dot-a" x="192" y="192" /><use href="#dot-a" x="216" y="192" />
+                <use href="#dot-a" x="0" y="216" /><use href="#dot-a" x="24" y="216" /><use href="#dot-a" x="48" y="216" /><use href="#dot-a" x="72" y="216" /><use href="#dot-a" x="96" y="216" /><use href="#dot-a" x="120" y="216" /><use href="#dot-a" x="144" y="216" /><use href="#dot-a" x="168" y="216" /><use href="#dot-a" x="192" y="216" /><use href="#dot-a" x="216" y="216" />
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="chart-title">Interval-aware 1X2 bar and table</h2>
+            <p class="chart-subtitle">Whiskers show boundary sensitivity across +/- 35 Elo rating uncertainty.</p>
+            <svg class="chart-svg" viewBox="0 0 460 110" role="img" aria-label="1X2 stacked bar with uncertainty whiskers">
+              <rect x="0" y="24" width="220" height="32" fill="var(--color-accent)" />
+              <rect x="220" y="24" width="102" height="32" fill="var(--color-surface)" stroke="var(--color-ink)" stroke-width="1.5" />
+              <rect x="322" y="24" width="138" height="32" fill="var(--color-grey-mid)" />
+              <!-- Whiskers at H/D (220) and D/A (322) -->
+              <line x1="202" y1="40" x2="238" y2="40" stroke="var(--color-ink)" stroke-width="2" />
+              <line x1="306" y1="40" x2="338" y2="40" stroke="var(--color-ink)" stroke-width="2" />
+              <text x="110" y="76" text-anchor="middle" class="svg-label-strong">Home 48 of 100</text>
+              <text x="271" y="76" text-anchor="middle" class="svg-label">Draw 22</text>
+              <text x="391" y="76" text-anchor="middle" class="svg-label">Away 30</text>
+            </svg>
+            <table class="data-table">
+              <thead>
+                <tr><th>Outcome</th><th class="num">Out of 100</th><th class="num">Probability</th><th class="num">Sensitivity</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Home win (1)</td><td class="num">48</td><td class="num">0.48</td><td class="num">0.44 to 0.52</td></tr>
+                <tr><td>Draw (X)</td><td class="num">22</td><td class="num">0.22</td><td class="num">0.20 to 0.24</td></tr>
+                <tr><td>Away win (2)</td><td class="num">30</td><td class="num">0.30</td><td class="num">0.26 to 0.34</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Sample matchup data for design review only.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

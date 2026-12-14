@@ -1,0 +1,90 @@
+/* ALTTEZ Predictive Explorer Design Tokens
+ * Single source of truth for Stage 1 wireframes and Stage 2 prototype.
+ * Mirrors explorer/design/tokens.json.
+ */
+
+:root {
+  /* Brand and paper */
+  --color-canvas: #F9F6F0;
+  --color-surface: #FFFFFF;
+  --color-ink: #2B0D2E;
+  --color-accent: #C52148;
+  --color-on-accent: #FFFFFF;
+
+  /* Neutrals (3 greys + 1 border) */
+  --color-grey-strong: #5B4C5D;
+  --color-grey-mid: #847586;
+  --color-grey-soft: #EAE3DA;
+  --color-border: #D8CFD7;
+
+  /* Proposed data palette */
+  --data-model: #2B0D2E;
+  --data-baseline: #847586;
+  --data-market: #175C8C;
+  --data-uncertainty: #847586;
+  --data-hit: #175C8C;
+  --data-miss: #B57114;
+  --data-null-band: #EAE3DA;
+  --data-accent: #C52148;
+
+  /* Typography */
+  --font-display: "Sora", "Sora Fallback", sans-serif;
+  --font-body: "Source Sans 3", "Source Sans 3 Fallback", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 1rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.75rem;
+  --text-xl: 2.5rem;
+
+  --lh-xs: 1.4;
+  --lh-sm: 1.55;
+  --lh-md: 1.3;
+  --lh-lg: 1.2;
+  --lh-xl: 1.1;
+
+  --tracking-xl: -0.01em;
+
+  /* Spacing scale (9 steps) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Radii (3 values, max 4px) */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Elevation */
+  --shadow-none: none;
+  --shadow-tooltip: 0 2px 6px rgba(43, 13, 46, 0.12);
+
+  /* Motion (functional only) */
+  --duration-instant: 0ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --measure-prose: 65ch;
+  --container-max: 1200px;
+  --target-min: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

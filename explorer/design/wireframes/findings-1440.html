@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Findings (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html" aria-current="page">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Every defect and negative result stays on the public ledger</h1>
+        <p class="lead">The evaluation harness keeps the findings that went against ALTTEZ models alongside the leaks and duplication bugs fixed after the initial audit.</p>
+
+        <section class="panel">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>What was claimed</th>
+                <th>What was measured</th>
+                <th>What changed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="is-accent">
+                <td>Legacy Poisson soccer champion</td>
+                <td>Goal-matrix Poisson model serves the best 1X2 probabilities.</td>
+                <td>Lost to plain Elo across 7,611 matches (Brier +0.0663 [+0.0585, +0.0735]) with a 0.281 vs 0.233 draw bias.</td>
+                <td>Replaced by Elo ordinal draw rule on held-out 2023 to 2025 (-0.0728 Brier); score matrix rescaled to Elo 1X2.</td>
+              </tr>
+              <tr>
+                <td>Single-temperature calibration</td>
+                <td>Temperature scaling fixes Poisson overconfidence.</td>
+                <td>Fitted temperature below 1 (0.86 to 0.94); pooled Brier change +0.0000 [-0.0007, +0.0007].</td>
+                <td>Disabled for single-predictor Elo 1X2; cannot remove a draw-specific bias.</td>
+              </tr>
+              <tr>
+                <td>NBA Elo vs closing line</td>
+                <td>MOV Elo adds signal beyond sportsbook closing lines.</td>
+                <td>Beats vanilla Elo (-0.0055 log loss) but trails closing line (+0.0245 [+0.0202, +0.0288]); blend puts ~0 weight on Elo.</td>
+                <td>Served model defers to market blend when a line exists; Elo + Platt covers unlined games only.</td>
+              </tr>
+              <tr>
+                <td>Calibration shape mismatch</td>
+                <td>1X2 temperature applied cleanly to scorelines.</td>
+                <td>1X2 temperature was fitted on triplets but applied cell by cell to the 8x8 matrix.</td>
+                <td>Applies 1X2 temperature to aggregate 1X2 and rescales score matrix by class ratios.</td>
+              </tr>
+              <tr>
+                <td>Duplicate prediction rows</td>
+                <td>One prediction scored per match.</td>
+                <td>45% of early rows were duplicates (626 rows for 346 matches), inflating learning queries.</td>
+                <td>select_latest_pre_kickoff keeps one row per match and model version; post-kickoff rows ignored.</td>
+              </tr>
+              <tr>
+                <td>Qualifier Elo K-factor</td>
+                <td>Finals and qualifiers received distinct K factors.</td>
+                <td>Code checked "FIFA World Cup" before "qualification", giving qualifiers the finals K.</td>
+                <td>tournament_k_factor now checks qualification first (K = 40).</td>
+              </tr>
+              <tr>
+                <td>Silent registry fallback</td>
+                <td>Fallback predictions flagged explicitly.</td>
+                <td>Registry failure silently served Poisson fallback with used_fallback=False.</td>
+                <td>Router logs a warning and sets used_fallback=True with fallback_reason.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note-line">Sources: docs/validation_soccer.md, docs/nba.md, docs/model-history.md.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Statistical research only, not betting advice.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teams (1440 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-1440">
+    <div class="container-desktop">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-1440.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-1440.html">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-1440.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-1440.html" aria-current="page">Teams</a></li>
+            <li><a class="nav-link" href="matchup-1440.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-1440.html">Findings</a></li>
+            <li><a class="nav-link" href="method-1440.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <h1 class="verdict-xl">Elo separates long-run team strength across four-year windows without opponent bias</h1>
+        <p class="lead">Small multiples share a single 1400 to 2100 Elo scale with a 1500 baseline rule so trajectories are directly comparable without reading legend boxes.</p>
+
+        <div class="sample-banner" role="note">
+          Sample data for design review only. Team Elo trajectories and 5-match form below are illustrative placeholders.
+        </div>
+
+        <div class="control-bar">
+          <label for="cmp-a">Primary:</label>
+          <select id="cmp-a" class="control-select"><option>Sample National A</option></select>
+          <label for="cmp-b">Compare:</label>
+          <select id="cmp-b" class="control-select"><option>Sample National B (dashed)</option></select>
+        </div>
+
+        <section class="grid-4 panel" aria-label="Elo small multiples">
+          <div>
+            <h2 class="chart-title">Sample National A</h2>
+            <p class="chart-subtitle">Form: W W D W L</p>
+            <svg class="chart-svg" viewBox="0 0 260 140" role="img" aria-label="Team A Elo timeline">
+              <line x1="28" y1="100" x2="220" y2="100" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="3 3" />
+              <text x="0" y="104" class="svg-label">1500</text>
+              <text x="0" y="24" class="svg-label">2100</text>
+              <polyline points="28,72 76,66 124,54 172,44 220,36" fill="none" stroke="var(--color-accent)" stroke-width="2" />
+              <polyline points="28,84 76,82 124,74 172,78 220,70" fill="none" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <circle cx="220" cy="36" r="3.5" fill="var(--color-accent)" />
+              <text x="226" y="40" class="svg-accent-note">1964</text>
+            </svg>
+          </div>
+          <div>
+            <h2 class="chart-title">Sample National B</h2>
+            <p class="chart-subtitle">Form: D L W W D</p>
+            <svg class="chart-svg" viewBox="0 0 260 140" role="img" aria-label="Team B Elo timeline">
+              <line x1="28" y1="100" x2="220" y2="100" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="3 3" />
+              <polyline points="28,84 76,82 124,74 172,78 220,70" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <circle cx="220" cy="70" r="3.5" fill="var(--color-ink)" />
+              <text x="226" y="74" class="svg-label-strong">1718</text>
+            </svg>
+          </div>
+          <div>
+            <h2 class="chart-title">Sample National C</h2>
+            <p class="chart-subtitle">Form: L W L D W</p>
+            <svg class="chart-svg" viewBox="0 0 260 140" role="img" aria-label="Team C Elo timeline">
+              <line x1="28" y1="100" x2="220" y2="100" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="3 3" />
+              <polyline points="28,94 76,88 124,92 172,84 220,78" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <circle cx="220" cy="78" r="3.5" fill="var(--color-ink)" />
+              <text x="226" y="82" class="svg-label-strong">1642</text>
+            </svg>
+          </div>
+          <div>
+            <h2 class="chart-title">Sample National D</h2>
+            <p class="chart-subtitle">Form: L L D L W</p>
+            <svg class="chart-svg" viewBox="0 0 260 140" role="img" aria-label="Team D Elo timeline">
+              <line x1="28" y1="100" x2="220" y2="100" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="3 3" />
+              <polyline points="28,110 76,114 124,116 172,112 220,104" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <circle cx="220" cy="104" r="3.5" fill="var(--color-ink)" />
+              <text x="226" y="108" class="svg-label-strong">1472</text>
+            </svg>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (1440 px). Sample timelines for design review.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

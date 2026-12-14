@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration (390 px): ALTTEZ Predictive Explorer</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <div class="frame-390">
+    <div class="container-mobile">
+      <header class="site-header">
+        <a class="wordmark" href="index.html">ALTTEZ Predictive</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="overview-390.html">Overview</a></li>
+            <li><a class="nav-link" href="calibration-390.html" aria-current="page">Calibration</a></li>
+            <li><a class="nav-link" href="streaks-390.html">Streaks</a></li>
+            <li><a class="nav-link" href="teams-390.html">Teams</a></li>
+            <li><a class="nav-link" href="matchup-390.html">Matchup</a></li>
+            <li><a class="nav-link" href="findings-390.html">Findings</a></li>
+            <li><a class="nav-link" href="method-390.html">Method</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main class="stack">
+        <div>
+          <h1 class="verdict-mobile">Poisson over-predicts draws; Elo ordinal tracks observed frequencies</h1>
+          <p class="chart-subtitle">Soccer 2023 to 2025 (3,191 matches). Consistency band + bin counts.</p>
+        </div>
+
+        <section class="panel">
+          <h2 class="section-heading-mobile">Draw (D): observed 0.233</h2>
+          <p class="chart-subtitle">Poisson mean 0.283 vs Elo ordinal 0.224</p>
+          <svg class="chart-svg" viewBox="0 0 320 290" role="img" aria-label="Draw reliability diagram mobile">
+            <polygon points="36,190 296,20 296,36 36,206" fill="var(--color-grey-soft)" />
+            <line x1="36" y1="190" x2="296" y2="20" stroke="var(--color-grey-mid)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="36" y1="190" x2="296" y2="190" stroke="var(--color-border)" stroke-width="1" />
+            <line x1="36" y1="20" x2="36" y2="190" stroke="var(--color-border)" stroke-width="1" />
+            <polyline points="54,176 100,148 148,120 190,98" fill="none" stroke="var(--color-ink)" stroke-width="2" />
+            <polyline points="62,168 110,142 150,142 174,152" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="150" cy="142" r="4" fill="var(--color-accent)" />
+            <circle cx="174" cy="152" r="4" fill="var(--color-accent)" />
+            <text x="128" y="172" class="svg-accent-note">0.44->29%, 0.53->23%</text>
+            <rect x="46" y="216" width="16" height="42" fill="var(--color-grey-mid)" />
+            <rect x="98" y="210" width="16" height="48" fill="var(--color-grey-mid)" />
+            <rect x="150" y="238" width="16" height="20" fill="var(--color-grey-mid)" />
+            <text x="36" y="276" class="svg-label">0.0</text>
+            <text x="166" y="276" text-anchor="middle" class="svg-label">Predicted p (D)</text>
+            <text x="296" y="276" text-anchor="end" class="svg-label">1.0</text>
+          </svg>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-heading-mobile">Class shares (2023 to 2025)</h2>
+          <table class="data-table">
+            <thead>
+              <tr><th>Series</th><th class="num">H</th><th class="num">D</th><th class="num">A</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-highlight"><td>Observed</td><td class="num">0.467</td><td class="num">0.233</td><td class="num">0.300</td></tr>
+              <tr><td>Elo ordinal</td><td class="num">0.476</td><td class="num">0.224</td><td class="num">0.300</td></tr>
+              <tr><td>Poisson raw</td><td class="num">0.451</td><td class="num">0.283</td><td class="num">0.266</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Wireframe (390 px). Statistical research only.</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
