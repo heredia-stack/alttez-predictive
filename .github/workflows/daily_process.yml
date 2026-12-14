@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   daily-process:
-    if: github.repository == 'julianhr-ops/alttez-predictive'
+    if: github.repository == 'heredia-stack/alttez-predictive'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
