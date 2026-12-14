@@ -9,7 +9,7 @@ abstract: >-
 authors:
   - given-names: Julián
     family-names: Heredia Arrauz
-repository-code: "https://github.com/julianhr-ops/alttez-predictive"
+repository-code: "https://github.com/heredia-stack/alttez-predictive"
 license: MIT
 keywords:
   - sports analytics

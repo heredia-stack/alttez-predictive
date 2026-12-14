@@ -1,6 +1,6 @@
 # ALTTEZ Predictive Engine
 
-[![CI](https://github.com/julianhr-ops/alttez-predictive/actions/workflows/ci.yml/badge.svg)](https://github.com/julianhr-ops/alttez-predictive/actions/workflows/ci.yml)
+[![CI](https://github.com/heredia-stack/alttez-predictive/actions/workflows/ci.yml/badge.svg)](https://github.com/heredia-stack/alttez-predictive/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.txt)
 ![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)
 
@@ -96,7 +96,7 @@ flowchart LR
 You need Python 3.13 or newer. These commands run on Linux, macOS and Windows and need no database and no API key.
 
 ```bash
-git clone https://github.com/julianhr-ops/alttez-predictive.git
+git clone https://github.com/heredia-stack/alttez-predictive.git
 cd alttez-predictive
 python -m venv venv
 ```
@@ -176,6 +176,7 @@ ALTTEZ is a research and engineering project. Its output is a statistical result
 
 ## License and credits
 
+This repository moved from julianhr-ops/alttez-predictive on 2026-12-14. History is preserved; authorship is mapped to this account.
 MIT, see [LICENSE.txt](LICENSE.txt). The code began as a reshaping of [ProphitBet](https://github.com/kochlisGit/ProphitBet-Soccer-Bets-Predictor) by Vasileios Kochliaridis, whose copyright notice stays in the license. The ALTTEZ name is the owner's. Citation metadata is in [CITATION.cff](CITATION.cff).
 
 ## Resumen en español
