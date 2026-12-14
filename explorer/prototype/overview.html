@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview: ALTTEZ Predictive Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../design/tokens.css">
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="shell">
+    <header class="site-header">
+      <a class="wordmark" href="./overview.html">ALTTEZ Predictive</a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./overview.html" aria-current="page">Overview</a></li>
+          <li><a class="nav-link" href="./calibration.html">Calibration</a></li>
+          <li><a class="nav-link" href="./streaks.html">Streaks</a></li>
+          <li><a class="nav-link" href="./teams.html">Teams</a></li>
+          <li><a class="nav-link" href="./matchup.html">Matchup</a></li>
+          <li><a class="nav-link" href="./findings.html">Findings</a></li>
+          <li><a class="nav-link" href="./method.html">Method</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <h1 id="overview-verdict" class="page-verdict">Elo ordinal beat Poisson raw by -0.0728 Brier on 3,191 held-out matches (2023 to 2025)</h1>
+      <p id="overview-lead" class="page-lead">Elo ordinal cut Brier error by 0.0728 [-0.0836, -0.0623] against the legacy Poisson champion on 3,191 untouched matches (2023 to 2025), and is statistically equivalent to plain Elo (-0.0015 [-0.0025, -0.0004]).</p>
+
+      <div class="control-bar">
+        <div class="control-group" role="group" aria-label="Validation dataset">
+          <span class="control-label">Dataset</span>
+          <button type="button" class="btn" data-view-id="soccer_heldout" aria-pressed="true">Soccer 2023 to 2025</button>
+          <button type="button" class="btn" data-view-id="soccer_diagnosis" aria-pressed="false">Soccer 2018 to 2025</button>
+          <button type="button" class="btn" data-view-id="nba" aria-pressed="false">NBA 2020-21 to 2025-26</button>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="model-filter">Model focus</label>
+          <select id="model-filter" class="select-input">
+            <option value="all">All models</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="diff-heading">
+        <div class="chart-header">
+          <div>
+            <h2 id="diff-heading" class="chart-title">Paired differences with 95% bootstrap intervals</h2>
+            <p id="diff-subtitle" class="chart-subtitle">Model minus baseline (Brier, 95% date-block bootstrap CI). Negative values mean the first model is better; hollow marks cross zero.</p>
+          </div>
+          <button id="toggle-diff-view" type="button" class="btn-secondary" aria-expanded="false">View as table</button>
+        </div>
+
+        <div id="diff-chart-wrap" class="chart-stage"></div>
+
+        <div id="diff-table-wrap" class="table-wrap" hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Comparison</th>
+                <th id="diff-metric-header" class="num">Brier diff (95% CI)</th>
+                <th class="num">RPS diff</th>
+                <th class="num">Log loss diff</th>
+                <th>Interval</th>
+              </tr>
+            </thead>
+            <tbody id="diff-table-body">
+              <tr><td>Elo ordinal vs Poisson raw</td><td class="num">-0.0728 [-0.0836, -0.0623]</td><td class="num">-0.0320 [-0.0364, -0.0278]</td><td class="num">-0.1113 [-0.1271, -0.0955]</td><td>Excludes zero</td></tr>
+              <tr><td>Elo ordinal vs Elo only</td><td class="num">-0.0015 [-0.0025, -0.0004]</td><td class="num">-0.0006 [-0.0011, -0.0001]</td><td class="num">-0.0014 [-0.0035, +0.0006]</td><td>Excludes zero</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="diff-inspector" class="inspector-bar" aria-live="polite">
+          Hover or focus any comparison row to inspect its 95% bootstrap interval.
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="scoreboard-title">
+        <h2 id="scoreboard-title" class="section-heading">Soccer 1X2 (Held-out 2023 to 2025) scoreboard (3,191 matches)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Brier</th>
+                <th class="num col-hide-mobile">RPS</th>
+                <th class="num">Log loss</th>
+                <th class="num">Acc</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body">
+              <tr><td>Uniform (1/3 each)</td><td class="num">0.6667</td><td class="num">0.2389</td><td class="num">1.0986</td><td class="num">0.467</td></tr>
+              <tr><td>Base rate</td><td class="num">0.6381</td><td class="num">0.2295</td><td class="num">1.0569</td><td class="num">0.467</td></tr>
+              <tr><td>Poisson raw (legacy)</td><td class="num">0.5855</td><td class="num">0.2014</td><td class="num">0.9812</td><td class="num">0.522</td></tr>
+              <tr><td>Poisson + temperature</td><td class="num">0.5862</td><td class="num">0.2015</td><td class="num">0.9821</td><td class="num">0.522</td></tr>
+              <tr><td>Elo only</td><td class="num">0.5142</td><td class="num">0.1700</td><td class="num">0.8714</td><td class="num">0.599</td></tr>
+              <tr class="is-accent"><td>Elo ordinal draw (served)</td><td class="num">0.5127</td><td class="num">0.1694</td><td class="num">0.8700</td><td class="num">0.602</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="scoreboard-source" class="note-line">Source: <strong>docs/validation_soccer.md</strong> and README.md. Reproduce: <span class="mono-cmd">python scripts/validate_soccer.py --refit-days 1 --raw-cache-dir artifacts/soccer/raw --report-years 2023 2025 --candidates elo_ordinal</span></p>
+      </section>
+
+      <section id="yearly-section" class="panel" aria-labelledby="yearly-heading">
+        <h2 id="yearly-heading" class="section-heading">Per-year held-out Brier difference (2023 to 2025)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th class="num">Matches</th>
+                <th class="num">Elo ordinal vs Poisson raw</th>
+                <th class="num">Elo ordinal vs Elo only</th>
+              </tr>
+            </thead>
+            <tbody id="yearly-body">
+              <tr><td>2023</td><td class="num">986</td><td class="num">-0.0649 [-0.0829, -0.0458]</td><td class="num">-0.0016 [-0.0031, -0.0001]</td></tr>
+              <tr><td>2024</td><td class="num">1,222</td><td class="num">-0.0685 [-0.0863, -0.0495]</td><td class="num">-0.0018 [-0.0038, +0.0003]</td></tr>
+              <tr><td>2025</td><td class="num">983</td><td class="num">-0.0861 [-0.1036, -0.0685]</td><td class="num">-0.0009 [-0.0025, +0.0008]</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="chart-tooltip" class="chart-tooltip" role="status" hidden></div>
+
+    <footer class="site-footer">
+      <p>ALTTEZ Predictive is statistical research only, not betting or financial advice.</p>
+      <p>Data attribution: martj42/international_results (CC0) and sportsdataverse/hoopR-nba-data (CC BY 4.0). No affiliation with the NBA, ESPN, or DraftKings.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/overview.js"></script>
+</body>
+</html>

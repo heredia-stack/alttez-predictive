@@ -1,0 +1,258 @@
+{
+  "generatedFrom": [
+    "README.md",
+    "docs/validation_soccer.md",
+    "docs/nba.md"
+  ],
+  "views": {
+    "soccer_heldout": {
+      "id": "soccer_heldout",
+      "label": "Soccer 1X2 (Held-out 2023 to 2025)",
+      "sport": "Soccer",
+      "period": "2023 to 2025",
+      "matchesScored": 3191,
+      "matchesTotal": null,
+      "metricName": "Brier",
+      "domain": [-0.18, 0.04],
+      "verdict": {
+        "leadModel": "Elo ordinal",
+        "vsModel": "Poisson raw",
+        "brierDiff": -0.0728,
+        "brierCi": [-0.0836, -0.0623],
+        "note": "Elo ordinal cut Brier error by 0.0728 [-0.0836, -0.0623] against the legacy Poisson champion on 3,191 untouched matches (2023 to 2025), and is statistically equivalent to plain Elo (-0.0015 [-0.0025, -0.0004])."
+      },
+      "source": "docs/validation_soccer.md",
+      "command": "python scripts/validate_soccer.py --refit-days 1 --raw-cache-dir artifacts/soccer/raw --report-years 2023 2025 --candidates elo_ordinal",
+      "comparisons": [
+        {
+          "id": "elo-ord-vs-poisson",
+          "label": "Elo ordinal vs Poisson raw",
+          "model": "Elo ordinal",
+          "mean": -0.0728,
+          "low": -0.0836,
+          "high": -0.0623,
+          "rps": "-0.0320 [-0.0364, -0.0278]",
+          "logLoss": "-0.1113 [-0.1271, -0.0955]",
+          "role": "accent",
+          "crossesZero": false,
+          "annotation": "Clear gain from Elo"
+        },
+        {
+          "id": "elo-ord-vs-elo",
+          "label": "Elo ordinal vs Elo only",
+          "model": "Elo ordinal",
+          "mean": -0.0015,
+          "low": -0.0025,
+          "high": -0.0004,
+          "rps": "-0.0006 [-0.0011, -0.0001]",
+          "logLoss": "-0.0014 [-0.0035, +0.0006]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        },
+        {
+          "id": "elo-ord-vs-base",
+          "label": "Elo ordinal vs base rate",
+          "model": "Elo ordinal",
+          "mean": -0.1254,
+          "low": -0.1377,
+          "high": -0.1134,
+          "rps": "-0.0602 [-0.0659, -0.0545]",
+          "logLoss": "-0.1870 [-0.2056, -0.1688]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        },
+        {
+          "id": "elo-ord-vs-uniform",
+          "label": "Elo ordinal vs uniform",
+          "model": "Elo ordinal",
+          "mean": -0.1540,
+          "low": -0.1691,
+          "high": -0.1396,
+          "rps": "-0.0695 [-0.0760, -0.0633]",
+          "logLoss": "-0.2287 [-0.2509, -0.2072]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        }
+      ],
+      "scoreboard": [
+        { "model": "Uniform (1/3 each)", "family": "Baseline", "brier": "0.6667", "rps": "0.2389", "logLoss": "1.0986", "accuracy": "0.467", "highlight": false },
+        { "model": "Base rate", "family": "Baseline", "brier": "0.6381", "rps": "0.2295", "logLoss": "1.0569", "accuracy": "0.467", "highlight": false },
+        { "model": "Poisson raw (legacy)", "family": "Poisson", "brier": "0.5855", "rps": "0.2014", "logLoss": "0.9812", "accuracy": "0.522", "highlight": false },
+        { "model": "Poisson + temperature", "family": "Poisson", "brier": "0.5862", "rps": "0.2015", "logLoss": "0.9821", "accuracy": "0.522", "highlight": false },
+        { "model": "Elo only", "family": "Elo", "brier": "0.5142", "rps": "0.1700", "logLoss": "0.8714", "accuracy": "0.599", "highlight": false },
+        { "model": "Elo ordinal draw (served)", "family": "Elo", "brier": "0.5127", "rps": "0.1694", "logLoss": "0.8700", "accuracy": "0.602", "highlight": true }
+      ],
+      "yearly": [
+        { "year": "2023", "n": 986, "diff": "-0.0649 [-0.0829, -0.0458]", "vsElo": "-0.0016 [-0.0031, -0.0001]" },
+        { "year": "2024", "n": 1222, "diff": "-0.0685 [-0.0863, -0.0495]", "vsElo": "-0.0018 [-0.0038, +0.0003]" },
+        { "year": "2025", "n": 983, "diff": "-0.0861 [-0.1036, -0.0685]", "vsElo": "-0.0009 [-0.0025, +0.0008]" }
+      ]
+    },
+    "soccer_diagnosis": {
+      "id": "soccer_diagnosis",
+      "label": "Soccer 1X2 (Diagnosis 2018 to 2025)",
+      "sport": "Soccer",
+      "period": "2018 to 2025",
+      "matchesScored": 7611,
+      "matchesTotal": 7829,
+      "metricName": "Brier",
+      "domain": [-0.14, 0.09],
+      "verdict": {
+        "leadModel": "Poisson raw",
+        "vsModel": "Elo only",
+        "brierDiff": 0.0663,
+        "brierCi": [0.0585, 0.0735],
+        "note": "Across 7,611 matches (2018 to 2025), the legacy Poisson champion lost to plain Elo by +0.0663 [+0.0585, +0.0735] Brier, and single-temperature calibration changed nothing measurable (+0.0000 [-0.0007, +0.0007])."
+      },
+      "source": "docs/validation_soccer.md",
+      "command": "python scripts/validate_soccer.py --refit-days 1 --workers 10",
+      "comparisons": [
+        {
+          "id": "poisson-vs-elo",
+          "label": "Poisson raw vs Elo only",
+          "model": "Poisson",
+          "mean": 0.0663,
+          "low": 0.0585,
+          "high": 0.0735,
+          "rps": "+0.0291 [+0.0258, +0.0322]",
+          "logLoss": "+0.1019 [+0.0906, +0.1129]",
+          "role": "accent",
+          "crossesZero": false,
+          "annotation": "Poisson worse than Elo"
+        },
+        {
+          "id": "temp-vs-raw",
+          "label": "Poisson + temp vs Poisson raw",
+          "model": "Poisson",
+          "mean": 0.0000,
+          "low": -0.0007,
+          "high": 0.0007,
+          "rps": "-0.0002 [-0.0005, +0.0001]",
+          "logLoss": "+0.0000 [-0.0010, +0.0011]",
+          "role": "baseline",
+          "crossesZero": true,
+          "annotation": null
+        },
+        {
+          "id": "poisson-vs-base",
+          "label": "Poisson raw vs base rate",
+          "model": "Poisson",
+          "mean": -0.0539,
+          "low": -0.0605,
+          "high": -0.0476,
+          "rps": "-0.0284 [-0.0313, -0.0256]",
+          "logLoss": "-0.0767 [-0.0864, -0.0673]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        },
+        {
+          "id": "elo-vs-base",
+          "label": "Elo only vs base rate",
+          "model": "Elo",
+          "mean": -0.1202,
+          "low": -0.1289,
+          "high": -0.1113,
+          "rps": "-0.0575 [-0.0617, -0.0533]",
+          "logLoss": "-0.1786 [-0.1922, -0.1651]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        }
+      ],
+      "scoreboard": [
+        { "model": "Uniform (1/3 each)", "family": "Baseline", "brier": "0.6667", "rps": "0.2390", "logLoss": "1.0986", "accuracy": "0.475", "highlight": false },
+        { "model": "Base rate", "family": "Baseline", "brier": "0.6350", "rps": "0.2282", "logLoss": "1.0527", "accuracy": "0.475", "highlight": false },
+        { "model": "Poisson raw", "family": "Poisson", "brier": "0.5811", "rps": "0.1998", "logLoss": "0.9760", "accuracy": "0.526", "highlight": false },
+        { "model": "Poisson + temperature", "family": "Poisson", "brier": "0.5811", "rps": "0.1996", "logLoss": "0.9761", "accuracy": "0.526", "highlight": false },
+        { "model": "Elo only (baseline)", "family": "Elo", "brier": "0.5148", "rps": "0.1707", "logLoss": "0.8741", "accuracy": "0.597", "highlight": true }
+      ],
+      "yearly": []
+    },
+    "nba": {
+      "id": "nba",
+      "label": "NBA (2020-21 to 2025-26)",
+      "sport": "NBA",
+      "period": "2020-21 to 2025-26",
+      "matchesScored": 7764,
+      "matchesTotal": 7776,
+      "metricName": "Log loss",
+      "domain": [-0.015, 0.035],
+      "verdict": {
+        "leadModel": "MOV Elo",
+        "vsModel": "market close",
+        "logLossDiff": 0.0245,
+        "logLossCi": [0.0202, 0.0288],
+        "note": "On 7,764 lined NBA games (2020-21 to 2025-26), MOV Elo beats vanilla Elo (-0.0055 [-0.0078, -0.0032] log loss) but trails the market closing line (+0.0245 [+0.0202, +0.0288]). The blend reproduces the market."
+      },
+      "source": "docs/nba.md",
+      "command": "python scripts/nba_validate.py",
+      "comparisons": [
+        {
+          "id": "mov-vs-vanilla",
+          "label": "MOV Elo vs vanilla Elo",
+          "model": "MOV Elo",
+          "mean": -0.0055,
+          "low": -0.0078,
+          "high": -0.0032,
+          "rps": "-",
+          "logLoss": "-0.0055 [-0.0078, -0.0032]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        },
+        {
+          "id": "mov-vs-market",
+          "label": "MOV Elo vs market close",
+          "model": "MOV Elo",
+          "mean": 0.0245,
+          "low": 0.0202,
+          "high": 0.0288,
+          "rps": "-",
+          "logLoss": "+0.0245 [+0.0202, +0.0288]",
+          "role": "accent",
+          "crossesZero": false,
+          "annotation": "Trails closing line"
+        },
+        {
+          "id": "platt-vs-market",
+          "label": "MOV Elo + Platt vs market",
+          "model": "MOV Elo",
+          "mean": 0.0243,
+          "low": 0.0200,
+          "high": 0.0286,
+          "rps": "-",
+          "logLoss": "+0.0243 [+0.0200, +0.0286]",
+          "role": "model",
+          "crossesZero": false,
+          "annotation": null
+        },
+        {
+          "id": "blend-vs-market",
+          "label": "Elo + market blend vs market",
+          "model": "Blend",
+          "mean": 0.0009,
+          "low": 0.0000,
+          "high": 0.0017,
+          "rps": "-",
+          "logLoss": "+0.0009 [+0.0000, +0.0017]",
+          "role": "market",
+          "crossesZero": true,
+          "annotation": null
+        }
+      ],
+      "scoreboard": [
+        { "model": "Constant home rate", "family": "Baseline", "brier": "0.2473", "rps": "-", "logLoss": "0.6878", "accuracy": "0.554", "ece": "0.011", "highlight": false },
+        { "model": "Vanilla Elo", "family": "Baseline", "brier": "0.2199", "rps": "-", "logLoss": "0.6295", "accuracy": "0.646", "ece": "0.013", "highlight": false },
+        { "model": "MOV Elo", "family": "MOV Elo", "brier": "0.2174", "rps": "-", "logLoss": "0.6240", "accuracy": "0.651", "ece": "0.012", "highlight": false },
+        { "model": "MOV Elo + Platt", "family": "MOV Elo", "brier": "0.2173", "rps": "-", "logLoss": "0.6238", "accuracy": "0.652", "ece": "0.012", "highlight": false },
+        { "model": "Elo + market blend (served)", "family": "Blend", "brier": "0.2070", "rps": "-", "logLoss": "0.6004", "accuracy": "0.679", "ece": "0.010", "highlight": true },
+        { "model": "Market closing line", "family": "Market", "brier": "0.2067", "rps": "-", "logLoss": "0.5995", "accuracy": "0.678", "ece": "0.012", "highlight": false }
+      ],
+      "yearly": []
+    }
+  }
+}

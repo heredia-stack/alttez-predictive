@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streaks: ALTTEZ Predictive Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../design/tokens.css">
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="shell">
+    <header class="site-header">
+      <a class="wordmark" href="./overview.html">ALTTEZ Predictive</a>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./overview.html">Overview</a></li>
+          <li><a class="nav-link" href="./calibration.html">Calibration</a></li>
+          <li><a class="nav-link" href="./streaks.html" aria-current="page">Streaks</a></li>
+          <li><a class="nav-link" href="./teams.html">Teams</a></li>
+          <li><a class="nav-link" href="./matchup.html">Matchup</a></li>
+          <li><a class="nav-link" href="./findings.html">Findings</a></li>
+          <li><a class="nav-link" href="./method.html">Method</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <h1 id="streaks-verdict" class="page-verdict">A 10-game hit run sits inside the 5-to-14 chance band for a 67% MOV Elo + Platt sample</h1>
+      <p id="streaks-lead" class="page-lead">Before reading a hot streak as skill, compare the observed longest run against the 5th to 95th percentile null band simulated from the model's own probabilities.</p>
+
+      <div id="sample-banner" class="sample-banner" role="note">
+        Sample data for design review only until the real per-game snapshot lands. Generated deterministically by explorer/design/make-sample.mjs (seed 20261214).
+      </div>
+
+      <div class="control-bar" role="group" aria-label="Sample dataset">
+        <span class="control-label">Sample</span>
+        <button type="button" class="btn" data-sport-id="nba" aria-pressed="true">NBA MOV Elo + Platt</button>
+        <button type="button" class="btn" data-sport-id="soccer" aria-pressed="false">Soccer Elo ordinal</button>
+      </div>
+
+      <section class="panel" aria-labelledby="strip-heading">
+        <div class="chart-header">
+          <div>
+            <h2 id="strip-heading" class="chart-title">Per-game hit and miss strip (60 consecutive games)</h2>
+            <p class="chart-subtitle">Use mouse hover or keyboard Left/Right arrow keys on any bar to inspect the match date, teams, predicted probability, and result.</p>
+          </div>
+          <button id="toggle-strip-view" type="button" class="btn-secondary" aria-expanded="false">View as table</button>
+        </div>
+
+        <div id="strip-chart-wrap" class="chart-stage"></div>
+
+        <div id="strip-table-wrap" class="table-wrap" hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Date</th>
+                <th>Matchup</th>
+                <th class="num">Predicted p</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="strip-table-body">
+              <tr><td class="num">1</td><td>2026-01-04</td><td>Sample game</td><td class="num">0.67</td><td>Hit</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="game-inspector" class="inspector-bar" aria-live="polite">
+          Focus or hover any game bar to inspect its date, matchup, predicted probability, and outcome.
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="null-heading">
+        <div class="chart-header">
+          <div>
+            <h2 id="null-heading" class="chart-title">Observed longest run vs chance null band (5th to 95th percentile)</h2>
+            <p class="chart-subtitle">2,000 independent Bernoulli simulations using the sequence's own predicted probabilities.</p>
+          </div>
+          <button id="toggle-null-view" type="button" class="btn-secondary" aria-expanded="false">View as table</button>
+        </div>
+
+        <div id="null-chart-wrap" class="chart-stage"></div>
+
+        <div id="null-table-wrap" class="table-wrap" hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run type</th>
+                <th class="num">Observed</th>
+                <th class="num">Null 5th</th>
+                <th class="num">Null 50th</th>
+                <th class="num">Null 95th</th>
+                <th>Assessment</th>
+              </tr>
+            </thead>
+            <tbody id="null-table-body">
+              <tr><td>Longest hit streak</td><td class="num">10</td><td class="num">5</td><td class="num">9</td><td class="num">14</td><td>Inside 5th to 95th pct</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="team-runs-heading">
+        <h2 id="team-runs-heading" class="section-heading">Team runs (sample window)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Team</th>
+                <th class="num">Win</th>
+                <th class="num">Unbeaten</th>
+                <th class="num">Losing</th>
+              </tr>
+            </thead>
+            <tbody id="team-runs-body">
+              <tr><td>OKC (sample)</td><td class="num">8</td><td class="num">8</td><td class="num">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="chart-tooltip" class="chart-tooltip" role="status" hidden></div>
+
+    <footer class="site-footer">
+      <p>ALTTEZ Predictive is statistical research only, not betting or financial advice.</p>
+      <p>Streaks view currently renders deterministic synthetic data from explorer/design/make-sample.mjs (seed 20261214).</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/streaks.js"></script>
+</body>
+</html>

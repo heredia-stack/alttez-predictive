@@ -1,0 +1,1206 @@
+{
+  "isSyntheticSample": true,
+  "generator": "explorer/design/make-sample.mjs",
+  "seed": 20261214,
+  "note": "Sample data for design review only until the real per-game snapshot lands.",
+  "datasets": {
+    "nba": {
+      "id": "nba",
+      "label": "NBA MOV Elo + Platt (sample)",
+      "modelLabel": "MOV Elo + Platt",
+      "count": 60,
+      "hitCount": 40,
+      "meanProb": 0.666,
+      "longestHit": {
+        "length": 10,
+        "startIndex": 17,
+        "endIndex": 26,
+        "insideNullBand": true
+      },
+      "longestMiss": {
+        "length": 3,
+        "insideNullBand": true
+      },
+      "nullBand": {
+        "trials": 2000,
+        "hit": {
+          "p05": 5,
+          "p50": 8,
+          "p95": 14
+        },
+        "miss": {
+          "p05": 2,
+          "p50": 3,
+          "p95": 5
+        }
+      },
+      "games": [
+        {
+          "index": 1,
+          "date": "2026-01-04",
+          "home": "CLE",
+          "away": "DAL",
+          "predictedProb": 0.72,
+          "pick": "CLE win",
+          "hit": false
+        },
+        {
+          "index": 2,
+          "date": "2026-01-04",
+          "home": "LAL",
+          "away": "NYK",
+          "predictedProb": 0.69,
+          "pick": "LAL win",
+          "hit": true
+        },
+        {
+          "index": 3,
+          "date": "2026-01-05",
+          "home": "DEN",
+          "away": "NYK",
+          "predictedProb": 0.54,
+          "pick": "DEN win",
+          "hit": true
+        },
+        {
+          "index": 4,
+          "date": "2026-01-06",
+          "home": "GSW",
+          "away": "DEN",
+          "predictedProb": 0.54,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 5,
+          "date": "2026-01-06",
+          "home": "MIN",
+          "away": "DEN",
+          "predictedProb": 0.81,
+          "pick": "MIN win",
+          "hit": true
+        },
+        {
+          "index": 6,
+          "date": "2026-01-07",
+          "home": "MEM",
+          "away": "OKC",
+          "predictedProb": 0.59,
+          "pick": "MEM win",
+          "hit": false
+        },
+        {
+          "index": 7,
+          "date": "2026-01-08",
+          "home": "LAL",
+          "away": "MEM",
+          "predictedProb": 0.52,
+          "pick": "LAL win",
+          "hit": true
+        },
+        {
+          "index": 8,
+          "date": "2026-01-08",
+          "home": "OKC",
+          "away": "LAL",
+          "predictedProb": 0.59,
+          "pick": "OKC win",
+          "hit": true
+        },
+        {
+          "index": 9,
+          "date": "2026-01-09",
+          "home": "GSW",
+          "away": "IND",
+          "predictedProb": 0.57,
+          "pick": "GSW win",
+          "hit": false
+        },
+        {
+          "index": 10,
+          "date": "2026-01-10",
+          "home": "MIN",
+          "away": "LAL",
+          "predictedProb": 0.77,
+          "pick": "MIN win",
+          "hit": true
+        },
+        {
+          "index": 11,
+          "date": "2026-01-11",
+          "home": "IND",
+          "away": "MIN",
+          "predictedProb": 0.81,
+          "pick": "IND win",
+          "hit": true
+        },
+        {
+          "index": 12,
+          "date": "2026-01-11",
+          "home": "DAL",
+          "away": "MIL",
+          "predictedProb": 0.58,
+          "pick": "DAL win",
+          "hit": true
+        },
+        {
+          "index": 13,
+          "date": "2026-01-12",
+          "home": "OKC",
+          "away": "DEN",
+          "predictedProb": 0.57,
+          "pick": "OKC win",
+          "hit": false
+        },
+        {
+          "index": 14,
+          "date": "2026-01-13",
+          "home": "MIL",
+          "away": "NYK",
+          "predictedProb": 0.77,
+          "pick": "MIL win",
+          "hit": false
+        },
+        {
+          "index": 15,
+          "date": "2026-01-13",
+          "home": "DEN",
+          "away": "CLE",
+          "predictedProb": 0.71,
+          "pick": "DEN win",
+          "hit": true
+        },
+        {
+          "index": 16,
+          "date": "2026-01-14",
+          "home": "IND",
+          "away": "OKC",
+          "predictedProb": 0.68,
+          "pick": "IND win",
+          "hit": true
+        },
+        {
+          "index": 17,
+          "date": "2026-01-15",
+          "home": "NYK",
+          "away": "BOS",
+          "predictedProb": 0.53,
+          "pick": "NYK win",
+          "hit": false
+        },
+        {
+          "index": 18,
+          "date": "2026-01-15",
+          "home": "MEM",
+          "away": "IND",
+          "predictedProb": 0.61,
+          "pick": "MEM win",
+          "hit": true
+        },
+        {
+          "index": 19,
+          "date": "2026-01-16",
+          "home": "MIL",
+          "away": "IND",
+          "predictedProb": 0.53,
+          "pick": "MIL win",
+          "hit": true
+        },
+        {
+          "index": 20,
+          "date": "2026-01-17",
+          "home": "CLE",
+          "away": "BOS",
+          "predictedProb": 0.55,
+          "pick": "CLE win",
+          "hit": true
+        },
+        {
+          "index": 21,
+          "date": "2026-01-18",
+          "home": "GSW",
+          "away": "MEM",
+          "predictedProb": 0.75,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 22,
+          "date": "2026-01-18",
+          "home": "DEN",
+          "away": "LAL",
+          "predictedProb": 0.71,
+          "pick": "DEN win",
+          "hit": true
+        },
+        {
+          "index": 23,
+          "date": "2026-01-19",
+          "home": "MEM",
+          "away": "GSW",
+          "predictedProb": 0.6,
+          "pick": "MEM win",
+          "hit": true
+        },
+        {
+          "index": 24,
+          "date": "2026-01-20",
+          "home": "MIL",
+          "away": "LAL",
+          "predictedProb": 0.52,
+          "pick": "MIL win",
+          "hit": true
+        },
+        {
+          "index": 25,
+          "date": "2026-01-20",
+          "home": "OKC",
+          "away": "NYK",
+          "predictedProb": 0.74,
+          "pick": "OKC win",
+          "hit": true
+        },
+        {
+          "index": 26,
+          "date": "2026-01-21",
+          "home": "GSW",
+          "away": "MIN",
+          "predictedProb": 0.62,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 27,
+          "date": "2026-01-22",
+          "home": "NYK",
+          "away": "OKC",
+          "predictedProb": 0.79,
+          "pick": "NYK win",
+          "hit": true
+        },
+        {
+          "index": 28,
+          "date": "2026-01-22",
+          "home": "IND",
+          "away": "DEN",
+          "predictedProb": 0.64,
+          "pick": "IND win",
+          "hit": false
+        },
+        {
+          "index": 29,
+          "date": "2026-01-23",
+          "home": "NYK",
+          "away": "MEM",
+          "predictedProb": 0.79,
+          "pick": "NYK win",
+          "hit": true
+        },
+        {
+          "index": 30,
+          "date": "2026-01-24",
+          "home": "MEM",
+          "away": "BOS",
+          "predictedProb": 0.53,
+          "pick": "MEM win",
+          "hit": false
+        },
+        {
+          "index": 31,
+          "date": "2026-01-25",
+          "home": "LAL",
+          "away": "CLE",
+          "predictedProb": 0.58,
+          "pick": "LAL win",
+          "hit": false
+        },
+        {
+          "index": 32,
+          "date": "2026-01-25",
+          "home": "OKC",
+          "away": "LAL",
+          "predictedProb": 0.75,
+          "pick": "OKC win",
+          "hit": true
+        },
+        {
+          "index": 33,
+          "date": "2026-01-26",
+          "home": "IND",
+          "away": "LAL",
+          "predictedProb": 0.73,
+          "pick": "IND win",
+          "hit": false
+        },
+        {
+          "index": 34,
+          "date": "2026-01-27",
+          "home": "DEN",
+          "away": "IND",
+          "predictedProb": 0.56,
+          "pick": "DEN win",
+          "hit": false
+        },
+        {
+          "index": 35,
+          "date": "2026-01-27",
+          "home": "IND",
+          "away": "MIL",
+          "predictedProb": 0.77,
+          "pick": "IND win",
+          "hit": true
+        },
+        {
+          "index": 36,
+          "date": "2026-01-28",
+          "home": "MIN",
+          "away": "NYK",
+          "predictedProb": 0.81,
+          "pick": "MIN win",
+          "hit": true
+        },
+        {
+          "index": 37,
+          "date": "2026-01-29",
+          "home": "CLE",
+          "away": "NYK",
+          "predictedProb": 0.81,
+          "pick": "CLE win",
+          "hit": true
+        },
+        {
+          "index": 38,
+          "date": "2026-01-29",
+          "home": "GSW",
+          "away": "NYK",
+          "predictedProb": 0.77,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 39,
+          "date": "2026-01-30",
+          "home": "DEN",
+          "away": "NYK",
+          "predictedProb": 0.67,
+          "pick": "DEN win",
+          "hit": true
+        },
+        {
+          "index": 40,
+          "date": "2026-01-31",
+          "home": "IND",
+          "away": "OKC",
+          "predictedProb": 0.82,
+          "pick": "IND win",
+          "hit": true
+        },
+        {
+          "index": 41,
+          "date": "2026-02-01",
+          "home": "NYK",
+          "away": "CLE",
+          "predictedProb": 0.72,
+          "pick": "NYK win",
+          "hit": true
+        },
+        {
+          "index": 42,
+          "date": "2026-02-01",
+          "home": "CLE",
+          "away": "OKC",
+          "predictedProb": 0.75,
+          "pick": "CLE win",
+          "hit": true
+        },
+        {
+          "index": 43,
+          "date": "2026-02-02",
+          "home": "DAL",
+          "away": "BOS",
+          "predictedProb": 0.63,
+          "pick": "DAL win",
+          "hit": false
+        },
+        {
+          "index": 44,
+          "date": "2026-02-03",
+          "home": "CLE",
+          "away": "BOS",
+          "predictedProb": 0.55,
+          "pick": "CLE win",
+          "hit": true
+        },
+        {
+          "index": 45,
+          "date": "2026-02-03",
+          "home": "GSW",
+          "away": "LAL",
+          "predictedProb": 0.55,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 46,
+          "date": "2026-02-04",
+          "home": "MIN",
+          "away": "DAL",
+          "predictedProb": 0.78,
+          "pick": "MIN win",
+          "hit": true
+        },
+        {
+          "index": 47,
+          "date": "2026-02-05",
+          "home": "BOS",
+          "away": "LAL",
+          "predictedProb": 0.58,
+          "pick": "BOS win",
+          "hit": false
+        },
+        {
+          "index": 48,
+          "date": "2026-02-05",
+          "home": "MIN",
+          "away": "LAL",
+          "predictedProb": 0.65,
+          "pick": "MIN win",
+          "hit": false
+        },
+        {
+          "index": 49,
+          "date": "2026-02-06",
+          "home": "OKC",
+          "away": "MIL",
+          "predictedProb": 0.6,
+          "pick": "OKC win",
+          "hit": true
+        },
+        {
+          "index": 50,
+          "date": "2026-02-07",
+          "home": "MIL",
+          "away": "DAL",
+          "predictedProb": 0.71,
+          "pick": "MIL win",
+          "hit": true
+        },
+        {
+          "index": 51,
+          "date": "2026-02-08",
+          "home": "DEN",
+          "away": "MIN",
+          "predictedProb": 0.61,
+          "pick": "DEN win",
+          "hit": false
+        },
+        {
+          "index": 52,
+          "date": "2026-02-08",
+          "home": "GSW",
+          "away": "BOS",
+          "predictedProb": 0.73,
+          "pick": "GSW win",
+          "hit": true
+        },
+        {
+          "index": 53,
+          "date": "2026-02-09",
+          "home": "MIN",
+          "away": "OKC",
+          "predictedProb": 0.71,
+          "pick": "MIN win",
+          "hit": true
+        },
+        {
+          "index": 54,
+          "date": "2026-02-10",
+          "home": "MEM",
+          "away": "BOS",
+          "predictedProb": 0.63,
+          "pick": "MEM win",
+          "hit": false
+        },
+        {
+          "index": 55,
+          "date": "2026-02-10",
+          "home": "LAL",
+          "away": "IND",
+          "predictedProb": 0.59,
+          "pick": "LAL win",
+          "hit": true
+        },
+        {
+          "index": 56,
+          "date": "2026-02-11",
+          "home": "OKC",
+          "away": "BOS",
+          "predictedProb": 0.77,
+          "pick": "OKC win",
+          "hit": false
+        },
+        {
+          "index": 57,
+          "date": "2026-02-12",
+          "home": "IND",
+          "away": "MIL",
+          "predictedProb": 0.71,
+          "pick": "IND win",
+          "hit": false
+        },
+        {
+          "index": 58,
+          "date": "2026-02-12",
+          "home": "DEN",
+          "away": "LAL",
+          "predictedProb": 0.52,
+          "pick": "DEN win",
+          "hit": false
+        },
+        {
+          "index": 59,
+          "date": "2026-02-13",
+          "home": "MEM",
+          "away": "MIL",
+          "predictedProb": 0.8,
+          "pick": "MEM win",
+          "hit": true
+        },
+        {
+          "index": 60,
+          "date": "2026-02-14",
+          "home": "DAL",
+          "away": "NYK",
+          "predictedProb": 0.75,
+          "pick": "DAL win",
+          "hit": false
+        }
+      ],
+      "teamRuns": [
+        {
+          "team": "OKC (sample)",
+          "win": 8,
+          "unbeaten": 8,
+          "losing": 2
+        },
+        {
+          "team": "BOS (sample)",
+          "win": 6,
+          "unbeaten": 6,
+          "losing": 3
+        },
+        {
+          "team": "CLE (sample)",
+          "win": 5,
+          "unbeaten": 5,
+          "losing": 2
+        },
+        {
+          "team": "NYK (sample)",
+          "win": 4,
+          "unbeaten": 4,
+          "losing": 4
+        }
+      ]
+    },
+    "soccer": {
+      "id": "soccer",
+      "label": "Soccer Elo ordinal (sample)",
+      "modelLabel": "Elo ordinal",
+      "count": 60,
+      "hitCount": 35,
+      "meanProb": 0.612,
+      "longestHit": {
+        "length": 4,
+        "startIndex": 5,
+        "endIndex": 8,
+        "insideNullBand": true
+      },
+      "longestMiss": {
+        "length": 4,
+        "insideNullBand": true
+      },
+      "nullBand": {
+        "trials": 2000,
+        "hit": {
+          "p05": 4,
+          "p50": 7,
+          "p95": 11
+        },
+        "miss": {
+          "p05": 2,
+          "p50": 4,
+          "p95": 6
+        }
+      },
+      "games": [
+        {
+          "index": 1,
+          "date": "2025-09-02",
+          "home": "Argentina",
+          "away": "Colombia",
+          "predictedProb": 0.55,
+          "pick": "Argentina 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 2,
+          "date": "2025-09-03",
+          "home": "Portugal",
+          "away": "Colombia",
+          "predictedProb": 0.73,
+          "pick": "Portugal 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 3,
+          "date": "2025-09-05",
+          "home": "Germany",
+          "away": "Japan",
+          "predictedProb": 0.74,
+          "pick": "Germany 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 4,
+          "date": "2025-09-06",
+          "home": "Spain",
+          "away": "Japan",
+          "predictedProb": 0.73,
+          "pick": "Spain 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 5,
+          "date": "2025-09-08",
+          "home": "Japan",
+          "away": "Spain",
+          "predictedProb": 0.76,
+          "pick": "Japan 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 6,
+          "date": "2025-09-09",
+          "home": "Portugal",
+          "away": "Spain",
+          "predictedProb": 0.55,
+          "pick": "Portugal 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 7,
+          "date": "2025-09-11",
+          "home": "France",
+          "away": "England",
+          "predictedProb": 0.74,
+          "pick": "France 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 8,
+          "date": "2025-09-12",
+          "home": "Argentina",
+          "away": "Spain",
+          "predictedProb": 0.48,
+          "pick": "Argentina 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 9,
+          "date": "2025-09-14",
+          "home": "Portugal",
+          "away": "Spain",
+          "predictedProb": 0.62,
+          "pick": "Portugal 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 10,
+          "date": "2025-09-15",
+          "home": "England",
+          "away": "Brazil",
+          "predictedProb": 0.56,
+          "pick": "England 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 11,
+          "date": "2025-09-17",
+          "home": "Spain",
+          "away": "Germany",
+          "predictedProb": 0.68,
+          "pick": "Spain 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 12,
+          "date": "2025-09-18",
+          "home": "Netherlands",
+          "away": "Japan",
+          "predictedProb": 0.77,
+          "pick": "Netherlands 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 13,
+          "date": "2025-09-20",
+          "home": "Germany",
+          "away": "Netherlands",
+          "predictedProb": 0.66,
+          "pick": "Germany 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 14,
+          "date": "2025-09-21",
+          "home": "England",
+          "away": "Argentina",
+          "predictedProb": 0.67,
+          "pick": "England 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 15,
+          "date": "2025-09-23",
+          "home": "Argentina",
+          "away": "Spain",
+          "predictedProb": 0.59,
+          "pick": "Argentina 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 16,
+          "date": "2025-09-24",
+          "home": "Colombia",
+          "away": "Spain",
+          "predictedProb": 0.56,
+          "pick": "Colombia 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 17,
+          "date": "2025-09-26",
+          "home": "Brazil",
+          "away": "Argentina",
+          "predictedProb": 0.55,
+          "pick": "Brazil 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 18,
+          "date": "2025-09-27",
+          "home": "Japan",
+          "away": "France",
+          "predictedProb": 0.77,
+          "pick": "Japan 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 19,
+          "date": "2025-09-29",
+          "home": "Germany",
+          "away": "England",
+          "predictedProb": 0.74,
+          "pick": "Germany 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 20,
+          "date": "2025-09-30",
+          "home": "Brazil",
+          "away": "Germany",
+          "predictedProb": 0.48,
+          "pick": "Brazil 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 21,
+          "date": "2025-10-02",
+          "home": "France",
+          "away": "Portugal",
+          "predictedProb": 0.67,
+          "pick": "France 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 22,
+          "date": "2025-10-03",
+          "home": "Japan",
+          "away": "Netherlands",
+          "predictedProb": 0.53,
+          "pick": "Japan 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 23,
+          "date": "2025-10-05",
+          "home": "Colombia",
+          "away": "Germany",
+          "predictedProb": 0.58,
+          "pick": "Colombia 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 24,
+          "date": "2025-10-06",
+          "home": "Spain",
+          "away": "Germany",
+          "predictedProb": 0.74,
+          "pick": "Spain 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 25,
+          "date": "2025-10-08",
+          "home": "Japan",
+          "away": "Netherlands",
+          "predictedProb": 0.6,
+          "pick": "Japan 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 26,
+          "date": "2025-10-09",
+          "home": "Colombia",
+          "away": "Spain",
+          "predictedProb": 0.68,
+          "pick": "Colombia 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 27,
+          "date": "2025-10-11",
+          "home": "England",
+          "away": "France",
+          "predictedProb": 0.54,
+          "pick": "England 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 28,
+          "date": "2025-10-12",
+          "home": "Argentina",
+          "away": "England",
+          "predictedProb": 0.6,
+          "pick": "Argentina 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 29,
+          "date": "2025-10-14",
+          "home": "Netherlands",
+          "away": "Spain",
+          "predictedProb": 0.5,
+          "pick": "Netherlands 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 30,
+          "date": "2025-10-15",
+          "home": "Colombia",
+          "away": "Germany",
+          "predictedProb": 0.62,
+          "pick": "Colombia 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 31,
+          "date": "2025-10-17",
+          "home": "Spain",
+          "away": "Colombia",
+          "predictedProb": 0.77,
+          "pick": "Spain 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 32,
+          "date": "2025-10-18",
+          "home": "Portugal",
+          "away": "Netherlands",
+          "predictedProb": 0.71,
+          "pick": "Portugal 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 33,
+          "date": "2025-10-20",
+          "home": "Germany",
+          "away": "Colombia",
+          "predictedProb": 0.63,
+          "pick": "Germany 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 34,
+          "date": "2025-10-21",
+          "home": "Spain",
+          "away": "Portugal",
+          "predictedProb": 0.46,
+          "pick": "Spain 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 35,
+          "date": "2025-10-23",
+          "home": "Netherlands",
+          "away": "Portugal",
+          "predictedProb": 0.49,
+          "pick": "Netherlands 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 36,
+          "date": "2025-10-24",
+          "home": "Germany",
+          "away": "Argentina",
+          "predictedProb": 0.58,
+          "pick": "Germany 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 37,
+          "date": "2025-10-26",
+          "home": "England",
+          "away": "Spain",
+          "predictedProb": 0.62,
+          "pick": "England 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 38,
+          "date": "2025-10-27",
+          "home": "Spain",
+          "away": "France",
+          "predictedProb": 0.59,
+          "pick": "Spain 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 39,
+          "date": "2025-10-29",
+          "home": "Germany",
+          "away": "England",
+          "predictedProb": 0.69,
+          "pick": "Germany 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 40,
+          "date": "2025-10-30",
+          "home": "England",
+          "away": "Colombia",
+          "predictedProb": 0.75,
+          "pick": "England 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 41,
+          "date": "2025-11-01",
+          "home": "Spain",
+          "away": "Portugal",
+          "predictedProb": 0.73,
+          "pick": "Spain 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 42,
+          "date": "2025-11-02",
+          "home": "Netherlands",
+          "away": "Colombia",
+          "predictedProb": 0.51,
+          "pick": "Netherlands 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 43,
+          "date": "2025-11-04",
+          "home": "Brazil",
+          "away": "Portugal",
+          "predictedProb": 0.48,
+          "pick": "Brazil 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 44,
+          "date": "2025-11-05",
+          "home": "Spain",
+          "away": "Japan",
+          "predictedProb": 0.49,
+          "pick": "Spain 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 45,
+          "date": "2025-11-07",
+          "home": "Japan",
+          "away": "Netherlands",
+          "predictedProb": 0.57,
+          "pick": "Japan 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 46,
+          "date": "2025-11-08",
+          "home": "Germany",
+          "away": "Spain",
+          "predictedProb": 0.72,
+          "pick": "Germany 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 47,
+          "date": "2025-11-10",
+          "home": "England",
+          "away": "Japan",
+          "predictedProb": 0.65,
+          "pick": "England 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 48,
+          "date": "2025-11-11",
+          "home": "Japan",
+          "away": "Argentina",
+          "predictedProb": 0.48,
+          "pick": "Japan 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 49,
+          "date": "2025-11-13",
+          "home": "Portugal",
+          "away": "Brazil",
+          "predictedProb": 0.66,
+          "pick": "Portugal 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 50,
+          "date": "2025-11-14",
+          "home": "England",
+          "away": "Brazil",
+          "predictedProb": 0.54,
+          "pick": "England 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 51,
+          "date": "2025-11-16",
+          "home": "Argentina",
+          "away": "England",
+          "predictedProb": 0.52,
+          "pick": "Argentina 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 52,
+          "date": "2025-11-17",
+          "home": "Portugal",
+          "away": "Netherlands",
+          "predictedProb": 0.53,
+          "pick": "Portugal 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 53,
+          "date": "2025-11-19",
+          "home": "Brazil",
+          "away": "Colombia",
+          "predictedProb": 0.51,
+          "pick": "Brazil 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 54,
+          "date": "2025-11-20",
+          "home": "Spain",
+          "away": "Argentina",
+          "predictedProb": 0.5,
+          "pick": "Spain 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 55,
+          "date": "2025-11-22",
+          "home": "Argentina",
+          "away": "Netherlands",
+          "predictedProb": 0.47,
+          "pick": "Argentina 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 56,
+          "date": "2025-11-23",
+          "home": "Germany",
+          "away": "France",
+          "predictedProb": 0.66,
+          "pick": "Germany 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 57,
+          "date": "2025-11-25",
+          "home": "Brazil",
+          "away": "Spain",
+          "predictedProb": 0.65,
+          "pick": "Brazil 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 58,
+          "date": "2025-11-26",
+          "home": "Spain",
+          "away": "England",
+          "predictedProb": 0.59,
+          "pick": "Spain 1X2 top",
+          "hit": true
+        },
+        {
+          "index": 59,
+          "date": "2025-11-28",
+          "home": "Netherlands",
+          "away": "Colombia",
+          "predictedProb": 0.51,
+          "pick": "Netherlands 1X2 top",
+          "hit": false
+        },
+        {
+          "index": 60,
+          "date": "2025-11-29",
+          "home": "Colombia",
+          "away": "England",
+          "predictedProb": 0.66,
+          "pick": "Colombia 1X2 top",
+          "hit": false
+        }
+      ],
+      "teamRuns": [
+        {
+          "team": "Spain (sample)",
+          "win": 6,
+          "unbeaten": 11,
+          "losing": 1
+        },
+        {
+          "team": "Argentina (sample)",
+          "win": 5,
+          "unbeaten": 9,
+          "losing": 2
+        },
+        {
+          "team": "Colombia (sample)",
+          "win": 4,
+          "unbeaten": 8,
+          "losing": 2
+        },
+        {
+          "team": "Japan (sample)",
+          "win": 4,
+          "unbeaten": 7,
+          "losing": 3
+        }
+      ]
+    }
+  }
+}
