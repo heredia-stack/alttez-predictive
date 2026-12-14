@@ -99,51 +99,51 @@
           <div>
             <h2 class="chart-title">Paired Brier differences with 95% bootstrap intervals</h2>
             <p class="chart-subtitle">Model minus baseline; negative values mean the first model is better. Hollow circles cross zero.</p>
-            <svg class="chart-svg" viewBox="0 0 600 245" role="img" aria-label="Paired Brier difference dot and interval plot">
-              <line x1="310" y1="22" x2="310" y2="195" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="3 3" />
-              <text x="310" y="14" text-anchor="middle" class="svg-label">0.000 (no difference)</text>
+            <svg class="chart-svg" viewBox="0 0 520 245" role="img" aria-label="Paired Brier difference dot and interval plot">
+              <line x1="250" y1="22" x2="250" y2="195" stroke="var(--color-grey-mid)" stroke-width="1.5" stroke-dasharray="3 3" />
+              <text x="250" y="14" text-anchor="middle" class="svg-label">0.000 (no difference)</text>
 
-              <line x1="190" y1="195" x2="430" y2="195" stroke="var(--color-border)" stroke-width="1" />
-              <text x="190" y="212" text-anchor="middle" class="svg-label">-0.10</text>
-              <text x="250" y="212" text-anchor="middle" class="svg-label">-0.05</text>
-              <text x="310" y="212" text-anchor="middle" class="svg-label">0.00</text>
-              <text x="370" y="212" text-anchor="middle" class="svg-label">+0.05</text>
-              <text x="430" y="212" text-anchor="middle" class="svg-label">+0.10</text>
+              <line x1="160" y1="195" x2="340" y2="195" stroke="var(--color-border)" stroke-width="1" />
+              <text x="160" y="212" text-anchor="middle" class="svg-label">-0.10</text>
+              <text x="205" y="212" text-anchor="middle" class="svg-label">-0.05</text>
+              <text x="250" y="212" text-anchor="middle" class="svg-label">0.00</text>
+              <text x="295" y="212" text-anchor="middle" class="svg-label">+0.05</text>
+              <text x="340" y="212" text-anchor="middle" class="svg-label">+0.10</text>
 
               <!-- Row 1: Elo ordinal vs Poisson raw -0.0728 [-0.0836, -0.0623] -->
-              <text x="0" y="48" class="svg-label-strong">Elo ordinal vs Poisson raw</text>
-              <line x1="210" y1="44" x2="235" y2="44" stroke="var(--color-accent)" stroke-width="2" />
-              <line x1="210" y1="40" x2="210" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
-              <line x1="235" y1="40" x2="235" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
-              <circle cx="223" cy="44" r="5" fill="var(--color-accent)" />
-              <text x="442" y="48" class="svg-label-strong">-0.0728 [-0.0836, -0.0623]</text>
-              <text x="192" y="28" class="svg-accent-note">Clear gain from Elo</text>
+              <text x="0" y="48" class="svg-label-strong">Elo ordinal vs Poisson</text>
+              <line x1="175" y1="44" x2="194" y2="44" stroke="var(--color-accent)" stroke-width="2" />
+              <line x1="175" y1="40" x2="175" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
+              <line x1="194" y1="40" x2="194" y2="48" stroke="var(--color-accent)" stroke-width="1.5" />
+              <circle cx="185" cy="44" r="5" fill="var(--color-accent)" />
+              <text x="352" y="48" class="svg-label-strong">-0.0728 [-0.0836, -0.0623]</text>
+              <text x="162" y="28" class="svg-accent-note">Clear gain from Elo</text>
 
               <!-- Row 2: Elo ordinal vs Elo only -0.0015 [-0.0025, -0.0004] -->
               <text x="0" y="84" class="svg-label">Elo ordinal vs Elo only</text>
-              <line x1="307" y1="80" x2="310" y2="80" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <circle cx="308" cy="80" r="4" fill="var(--color-ink)" />
-              <text x="442" y="84" class="svg-label">-0.0015 [-0.0025, -0.0004]</text>
+              <line x1="248" y1="80" x2="250" y2="80" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="249" cy="80" r="4" fill="var(--color-ink)" />
+              <text x="352" y="84" class="svg-label">-0.0015 [-0.0025, -0.0004]</text>
 
               <!-- Row 3: Poisson raw vs Elo only +0.0663 [+0.0585, +0.0735] (2018-2025) -->
               <text x="0" y="120" class="svg-label">Poisson raw vs Elo only</text>
-              <line x1="380" y1="116" x2="398" y2="116" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <line x1="380" y1="112" x2="380" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
-              <line x1="398" y1="112" x2="398" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
-              <circle cx="390" cy="116" r="4" fill="var(--color-ink)" />
-              <text x="442" y="120" class="svg-label">+0.0663 [+0.0585, +0.0735]</text>
+              <line x1="303" y1="116" x2="316" y2="116" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <line x1="303" y1="112" x2="303" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+              <line x1="316" y1="112" x2="316" y2="120" stroke="var(--color-grey-mid)" stroke-width="1.5" />
+              <circle cx="310" cy="116" r="4" fill="var(--color-ink)" />
+              <text x="352" y="120" class="svg-label">+0.0663 [+0.0585, +0.0735]</text>
 
               <!-- Row 4: Poisson + temp vs Poisson raw +0.0000 [-0.0007, +0.0007] -->
               <text x="0" y="156" class="svg-label">Poisson temp vs raw</text>
-              <line x1="309" y1="152" x2="311" y2="152" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <circle cx="310" cy="152" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <text x="442" y="156" class="svg-label">+0.0000 [-0.0007, +0.0007]</text>
+              <line x1="249" y1="152" x2="251" y2="152" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="250" cy="152" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <text x="352" y="156" class="svg-label">+0.0000 [-0.0007, +0.0007]</text>
 
               <!-- Row 5: NBA blend vs market close +0.0004 [-0.0000, +0.0008] -->
               <text x="0" y="186" class="svg-label">NBA blend vs market</text>
-              <line x1="310" y1="182" x2="311" y2="182" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <circle cx="311" cy="182" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
-              <text x="442" y="186" class="svg-label">+0.0004 [-0.0000, +0.0008]</text>
+              <line x1="250" y1="182" x2="251" y2="182" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <circle cx="250" cy="182" r="4" fill="var(--color-surface)" stroke="var(--color-grey-mid)" stroke-width="2" />
+              <text x="352" y="186" class="svg-label">+0.0004 [-0.0000, +0.0008]</text>
             </svg>
             <p class="note-line">Hollow circle indicates interval crosses zero (no measurable difference).</p>
           </div>

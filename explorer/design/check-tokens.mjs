@@ -57,6 +57,13 @@ const ALLOWED_FAMILIES = new Set(
 const ALLOWED_SIZE_LITERALS = new Set(
   Object.values(tokens.typography.sizes).flatMap((s) => [`${s.px}px`, s.rem])
 );
+const SIZE_VAR_PX = {
+  "--text-xs": 12,
+  "--text-sm": 16,
+  "--text-md": 20,
+  "--text-lg": 28,
+  "--text-xl": 40,
+};
 const ALLOWED_SPACE_PX = new Set([
   0,
   ...Object.values(tokens.spacing).map((v) => parseFloat(v)),
@@ -232,10 +239,23 @@ export function checkFile(absPath, rootDir = process.cwd()) {
   const violations = [];
   const ext = path.extname(absPath).toLowerCase();
   const isCss = ext === ".css";
+  const isFontsCss = path.basename(absPath) === "fonts.css";
+  const fullText = fs.readFileSync(absPath, "utf8");
   let inStyleBlock = isCss;
+  let inFontFace = false;
+
+  // Estimate container width for static SVG viewBox scaling checks
+  const is1440 = fullText.includes('class="frame-1440"');
+  const is390 = fullText.includes('class="frame-390"');
+  let activeGridCols = 1;
+  let activeSvg = null;
 
   lines.forEach((line, idx) => {
     const lineNum = idx + 1;
+
+    if (isFontsCss) {
+      if (/@font-face\b/i.test(line)) inFontFace = true;
+    }
 
     if (/\p{Extended_Pictographic}/u.test(line)) {
       addViolation(violations, rel, lineNum, "no-emoji", "Emoji character detected");
@@ -274,6 +294,63 @@ export function checkFile(absPath, rootDir = process.cwd()) {
       }
     }
 
+    // Track grid context and SVG viewBox for effective SVG text size check
+    const gridMatch = line.match(/class="[^"]*\bgrid-(2|3|4)\b/);
+    if (gridMatch) activeGridCols = parseInt(gridMatch[1], 10);
+    if (/<\/section>/i.test(line)) activeGridCols = 1;
+
+    const svgOpen = line.match(/<svg\b([^>]*)>/i);
+    if (svgOpen) {
+      const attrs = svgOpen[1];
+      const responsive = /data-responsive-svg\s*=\s*["']true["']/i.test(attrs);
+      const vb = attrs.match(/viewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+[\d.]+\s*["']/i);
+      const containerW = is1440
+        ? (activeGridCols === 2 ? 528 : activeGridCols === 3 ? 344 : activeGridCols === 4 ? 252 : 1104)
+        : is390
+        ? 358
+        : 288;
+      activeSvg = {
+        responsive,
+        viewBoxW: vb ? parseFloat(vb[1]) : null,
+        containerW,
+      };
+    }
+
+    if (activeSvg && /<(?:text|tspan)\b/i.test(line)) {
+      let basePx = 12; // default .svg-label uses --text-xs (12px)
+      if (/svg-label-strong/.test(line)) basePx = 16;
+      const fsAttr = line.match(/\bfont-size\s*=\s*["']([^"']+)["']/i);
+      const fsStyle = line.match(/\bfont-size\s*:\s*([^;"']+)/i);
+      const rawFs = (fsAttr ? fsAttr[1] : fsStyle ? fsStyle[1] : "").trim();
+      if (rawFs) {
+        const varM = rawFs.match(/^var\(\s*(--[\w-]+)\s*\)$/);
+        if (varM && SIZE_VAR_PX[varM[1]]) {
+          basePx = SIZE_VAR_PX[varM[1]];
+        } else if (/^[\d.]+px$/i.test(rawFs)) {
+          basePx = parseFloat(rawFs);
+        } else if (/^[\d.]+rem$/i.test(rawFs)) {
+          basePx = parseFloat(rawFs) * 16;
+        } else if (/^[\d.]+$/.test(rawFs)) {
+          basePx = parseFloat(rawFs);
+        }
+      }
+      if (basePx < 12) {
+        addViolation(violations, rel, lineNum, "svg-min-text", `SVG text font-size ${basePx}px is below 12px minimum`);
+      } else if (!activeSvg.responsive && activeSvg.viewBoxW) {
+        const effectivePx = basePx * Math.min(1, activeSvg.containerW / activeSvg.viewBoxW);
+        if (effectivePx < 11.95) {
+          addViolation(
+            violations,
+            rel,
+            lineNum,
+            "svg-min-text",
+            `SVG text scales to ${effectivePx.toFixed(1)}px (< 12px) in ${activeSvg.containerW}px container (viewBox width ${activeSvg.viewBoxW})`
+          );
+        }
+      }
+    }
+    if (/<\/svg>/i.test(line)) activeSvg = null;
+
     // SVG presentation attributes
     for (const m of line.matchAll(/\b(fill|stroke|stop-color)\s*=\s*["']([^"']+)["']/gi)) {
       checkProperty(m[1], m[2], rel, lineNum, violations);
@@ -289,7 +366,7 @@ export function checkFile(absPath, rootDir = process.cwd()) {
     }
 
     if (!isCss && /<style\b/i.test(line)) inStyleBlock = true;
-    if (inStyleBlock) {
+    if (inStyleBlock && !inFontFace) {
       const cleanLine = line.replace(/\/\*.*?\*\//g, "");
       for (const decl of cleanLine.split(";")) {
         const match = decl.match(/^\s*([a-z-]+)\s*:\s*(.+?)\s*$/i);
@@ -298,6 +375,7 @@ export function checkFile(absPath, rootDir = process.cwd()) {
         }
       }
     }
+    if (inFontFace && /\}/.test(line)) inFontFace = false;
     if (!isCss && /<\/style>/i.test(line)) inStyleBlock = false;
   });
 
@@ -323,6 +401,7 @@ function runFixtures() {
     "spacing-token",
     "radius-token",
     "shadow-token",
+    "svg-min-text",
   ];
   const foundRules = new Set(sloppyViolations.map((v) => v.rule));
   const missingRules = expectedRules.filter((r) => !foundRules.has(r));
