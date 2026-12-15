@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-15T02:49:23+00:00",
+  "git_commit": "f65d21395ef9d37ec46931921b3e4bd084558448",
+  "seed": 0,
+  "n_boot": 2000,
+  "pipeline": {
+    "soccer": {
+      "refit_days": 1,
+      "window_years": 4,
+      "test_years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "candidates": [
+        "elo_ordinal",
+        "elo_davidson",
+        "elo_ordinal_scaled",
+        "elo_davidson_scaled",
+        "blend_ordinal",
+        "blend_davidson",
+        "blend_ordinal_scaled",
+        "blend_davidson_scaled"
+      ]
+    },
+    "nba": {
+      "first_test_season": 2021,
+      "test_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "soccer_results",
+      "url": "https://raw.githubusercontent.com/martj42/international_results/master/results.csv",
+      "license": "CC0 1.0 (github.com/martj42/international_results)",
+      "attribution": "International football results, martj42/international_results",
+      "retrieved_at_utc": "2026-12-15T02:21:31+00:00",
+      "bytes": 3776581,
+      "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb"
+    },
+    {
+      "id": "nba_schedule",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-data/main/nba/schedules/nba_schedule_master.parquet",
+      "license": "CC BY 4.0",
+      "attribution": "Schedule and betting-line data: sportsdataverse/hoopR-nba-data (CC BY 4.0).",
+      "retrieved_at_utc": "2026-12-15T02:15:39+00:00",
+      "bytes": 3463789,
+      "sha256": "d924e11ced3b6caa0110f3d04868ed8e0284bfb653f48f87f15a11889e4928a8"
+    },
+    {
+      "id": "nba_closing_lines",
+      "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-data/main/nba/betting_lines/closing_lines_odds_api.parquet",
+      "license": "CC BY 4.0",
+      "attribution": "Schedule and betting-line data: sportsdataverse/hoopR-nba-data (CC BY 4.0).",
+      "retrieved_at_utc": "2026-12-15T02:15:41+00:00",
+      "bytes": 117581,
+      "sha256": "b58911bf54af2cff9f33b214787cf90a8e8545ebe4b807e11569e178f542ede7"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "soccer",
+      "file": "soccer_matches.csv.gz",
+      "sha256": "a238165395c6aebb16b8eef5261badf77698a30d738736e971ca37f54fd40abc",
+      "rows": 7828,
+      "date_min": "2018-01-02",
+      "date_max": "2025-12-31",
+      "models": [
+        {
+          "id": "uniform",
+          "label": "uniform",
+          "role": "baseline",
+          "columns": [
+            "uniform_H",
+            "uniform_D",
+            "uniform_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "base_rate",
+          "label": "base rate",
+          "role": "baseline",
+          "columns": [
+            "base_rate_H",
+            "base_rate_D",
+            "base_rate_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "elo_only",
+          "label": "Elo only",
+          "role": "baseline",
+          "columns": [
+            "elo_only_H",
+            "elo_only_D",
+            "elo_only_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "poisson_raw",
+          "label": "Poisson raw",
+          "role": "candidate",
+          "columns": [
+            "poisson_raw_H",
+            "poisson_raw_D",
+            "poisson_raw_A"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "poisson_calibrated",
+          "label": "Poisson + temperature",
+          "role": "candidate",
+          "columns": [
+            "poisson_calibrated_H",
+            "poisson_calibrated_D",
+            "poisson_calibrated_A"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "elo_ordinal",
+          "label": "Elo ordinal draw",
+          "role": "candidate",
+          "columns": [
+            "elo_ordinal_H",
+            "elo_ordinal_D",
+            "elo_ordinal_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "elo_davidson",
+          "label": "Elo Davidson draw",
+          "role": "candidate",
+          "columns": [
+            "elo_davidson_H",
+            "elo_davidson_D",
+            "elo_davidson_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "elo_ordinal_scaled",
+          "label": "Elo ordinal draw, fitted scale",
+          "role": "candidate",
+          "columns": [
+            "elo_ordinal_scaled_H",
+            "elo_ordinal_scaled_D",
+            "elo_ordinal_scaled_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "elo_davidson_scaled",
+          "label": "Elo Davidson draw, fitted scale",
+          "role": "candidate",
+          "columns": [
+            "elo_davidson_scaled_H",
+            "elo_davidson_scaled_D",
+            "elo_davidson_scaled_A"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "blend_ordinal",
+          "label": "Elo ordinal draw + Poisson blend",
+          "role": "candidate",
+          "columns": [
+            "blend_ordinal_H",
+            "blend_ordinal_D",
+            "blend_ordinal_A"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "blend_davidson",
+          "label": "Elo Davidson draw + Poisson blend",
+          "role": "candidate",
+          "columns": [
+            "blend_davidson_H",
+            "blend_davidson_D",
+            "blend_davidson_A"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "blend_ordinal_scaled",
+          "label": "Elo ordinal draw, fitted scale + Poisson blend",
+          "role": "candidate",
+          "columns": [
+            "blend_ordinal_scaled_H",
+            "blend_ordinal_scaled_D",
+            "blend_ordinal_scaled_A"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "blend_davidson_scaled",
+          "label": "Elo Davidson draw, fitted scale + Poisson blend",
+          "role": "candidate",
+          "columns": [
+            "blend_davidson_scaled_H",
+            "blend_davidson_scaled_D",
+            "blend_davidson_scaled_A"
+          ],
+          "requires_support": true
+        }
+      ],
+      "reported": {
+        "all": {
+          "uniform": {
+            "n": 7610,
+            "brier": 0.6666666666666667,
+            "log_loss": 1.0986122886681096,
+            "accuracy": 0.4743758212877792
+          },
+          "base_rate": {
+            "n": 7610,
+            "brier": 0.6351825142904522,
+            "log_loss": 1.05294932792055,
+            "accuracy": 0.4743758212877792
+          },
+          "elo_only": {
+            "n": 7610,
+            "brier": 0.5151155577616894,
+            "log_loss": 0.8747898701910999,
+            "accuracy": 0.597634691195795
+          },
+          "poisson_raw": {
+            "n": 7610,
+            "brier": 0.5813254037306518,
+            "log_loss": 0.9764279486567815,
+            "accuracy": 0.5258869908015769
+          },
+          "poisson_calibrated": {
+            "n": 7610,
+            "brier": 0.5813407112405897,
+            "log_loss": 0.9764884698918668,
+            "accuracy": 0.5258869908015769
+          },
+          "elo_ordinal": {
+            "n": 7610,
+            "brier": 0.5147293654002926,
+            "log_loss": 0.874833134514816,
+            "accuracy": 0.5981603153745072
+          },
+          "elo_davidson": {
+            "n": 7610,
+            "brier": 0.520652915495809,
+            "log_loss": 0.8865330863431906,
+            "accuracy": 0.5968462549277267
+          },
+          "elo_ordinal_scaled": {
+            "n": 7610,
+            "brier": 0.5148292595111417,
+            "log_loss": 0.8747157036373692,
+            "accuracy": 0.5984231274638634
+          },
+          "elo_davidson_scaled": {
+            "n": 7610,
+            "brier": 0.5150149975906145,
+            "log_loss": 0.8748161480472336,
+            "accuracy": 0.5985545335085414
+          },
+          "blend_ordinal": {
+            "n": 7610,
+            "brier": 0.5147419907904988,
+            "log_loss": 0.8749701465676333,
+            "accuracy": 0.597503285151117
+          },
+          "blend_davidson": {
+            "n": 7610,
+            "brier": 0.520652920719188,
+            "log_loss": 0.8865330956832229,
+            "accuracy": 0.5968462549277267
+          },
+          "blend_ordinal_scaled": {
+            "n": 7610,
+            "brier": 0.5145573185262173,
+            "log_loss": 0.8744660171072937,
+            "accuracy": 0.5981603153745072
+          },
+          "blend_davidson_scaled": {
+            "n": 7610,
+            "brier": 0.5147752087541813,
+            "log_loss": 0.874560320442647,
+            "accuracy": 0.5985545335085414
+          }
+        },
+        "held_out_2023_2025": {
+          "uniform": {
+            "n": 3191,
+            "brier": 0.6666666666666669,
+            "log_loss": 1.0986122886681096,
+            "accuracy": 0.4656847383265434
+          },
+          "base_rate": {
+            "n": 3191,
+            "brier": 0.6384229917570804,
+            "log_loss": 1.0572206001265934,
+            "accuracy": 0.4656847383265434
+          },
+          "elo_only": {
+            "n": 3191,
+            "brier": 0.5148576894489371,
+            "log_loss": 0.8729650063102898,
+            "accuracy": 0.6001253525540583
+          },
+          "poisson_raw": {
+            "n": 3191,
+            "brier": 0.5860136928304913,
+            "log_loss": 0.9821508473204038,
+            "accuracy": 0.5211532434973363
+          },
+          "poisson_calibrated": {
+            "n": 3191,
+            "brier": 0.5866244056767935,
+            "log_loss": 0.9829832574615033,
+            "accuracy": 0.5211532434973363
+          },
+          "elo_ordinal": {
+            "n": 3191,
+            "brier": 0.5133058899337882,
+            "log_loss": 0.8712520744714729,
+            "accuracy": 0.6020056408649326
+          },
+          "elo_davidson": {
+            "n": 3191,
+            "brier": 0.518287696496917,
+            "log_loss": 0.8819873868504808,
+            "accuracy": 0.5994985897837668
+          },
+          "elo_ordinal_scaled": {
+            "n": 3191,
+            "brier": 0.5137902783719527,
+            "log_loss": 0.8715864563328994,
+            "accuracy": 0.6016922594797869
+          },
+          "elo_davidson_scaled": {
+            "n": 3191,
+            "brier": 0.5137672896771268,
+            "log_loss": 0.8711711634457797,
+            "accuracy": 0.6016922594797869
+          },
+          "blend_ordinal": {
+            "n": 3191,
+            "brier": 0.5133574656751889,
+            "log_loss": 0.871425829969649,
+            "accuracy": 0.600438733939204
+          },
+          "blend_davidson": {
+            "n": 3191,
+            "brier": 0.5182877028569411,
+            "log_loss": 0.8819873976655708,
+            "accuracy": 0.5994985897837668
+          },
+          "blend_ordinal_scaled": {
+            "n": 3191,
+            "brier": 0.5133928742825768,
+            "log_loss": 0.8711359004456897,
+            "accuracy": 0.6010654967094955
+          },
+          "blend_davidson_scaled": {
+            "n": 3191,
+            "brier": 0.5133863085111022,
+            "log_loss": 0.8706708670715594,
+            "accuracy": 0.6010654967094955
+          }
+        }
+      }
+    },
+    {
+      "id": "nba",
+      "file": "nba_games.csv.gz",
+      "sha256": "23446664c073e406e673a22d3ac291959a80b4fa3d43bcafa346e7f6b9fd34df",
+      "rows": 7776,
+      "date_min": "2020-12-22",
+      "date_max": "2026-06-13",
+      "models": [
+        {
+          "id": "p_const",
+          "label": "constant home rate",
+          "role": "baseline",
+          "columns": [
+            "p_const"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "p_vanilla",
+          "label": "vanilla Elo",
+          "role": "baseline",
+          "columns": [
+            "p_vanilla"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "p_market",
+          "label": "market close",
+          "role": "market",
+          "columns": [
+            "p_market"
+          ],
+          "requires_support": true
+        },
+        {
+          "id": "p_elo",
+          "label": "MOV Elo",
+          "role": "candidate",
+          "columns": [
+            "p_elo"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "p_elo_platt",
+          "label": "MOV Elo + Platt",
+          "role": "candidate",
+          "columns": [
+            "p_elo_platt"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "p_elo_isotonic",
+          "label": "MOV Elo + isotonic",
+          "role": "candidate",
+          "columns": [
+            "p_elo_isotonic"
+          ],
+          "requires_support": false
+        },
+        {
+          "id": "p_blend",
+          "label": "Elo + market blend",
+          "role": "candidate",
+          "columns": [
+            "p_blend"
+          ],
+          "requires_support": true
+        }
+      ],
+      "reported": {
+        "all": {
+          "p_const": {
+            "n": 7776,
+            "brier": 0.24730557523738403,
+            "log_loss": 0.6877560098075284,
+            "accuracy": 0.5540123456790124
+          },
+          "p_vanilla": {
+            "n": 7776,
+            "brier": 0.21992081692484888,
+            "log_loss": 0.6295818539715883,
+            "accuracy": 0.6458333333333334
+          },
+          "p_elo": {
+            "n": 7776,
+            "brier": 0.2174294797973708,
+            "log_loss": 0.624118380382542,
+            "accuracy": 0.6511059670781894
+          },
+          "p_elo_platt": {
+            "n": 7776,
+            "brier": 0.21734643600487397,
+            "log_loss": 0.6239351391317883,
+            "accuracy": 0.6516203703703703
+          },
+          "p_elo_isotonic": {
+            "n": 7776,
+            "brier": 0.21820853447852998,
+            "log_loss": 0.6268720972257754,
+            "accuracy": 0.6467335390946503
+          }
+        },
+        "lined": {
+          "p_const": {
+            "n": 7764,
+            "brier": 0.24731595763598588,
+            "log_loss": 0.6877770441481431,
+            "accuracy": 0.5539670273055126
+          },
+          "p_vanilla": {
+            "n": 7764,
+            "brier": 0.21988681912943006,
+            "log_loss": 0.6295061618559529,
+            "accuracy": 0.645801133436373
+          },
+          "p_market": {
+            "n": 7764,
+            "brier": 0.20665871219351398,
+            "log_loss": 0.5994881046002919,
+            "accuracy": 0.6781298299845441
+          },
+          "p_elo": {
+            "n": 7764,
+            "brier": 0.2173819112413443,
+            "log_loss": 0.6240143393223913,
+            "accuracy": 0.6510819165378671
+          },
+          "p_elo_platt": {
+            "n": 7764,
+            "brier": 0.21730157212033646,
+            "log_loss": 0.6238366211169929,
+            "accuracy": 0.6517259144770736
+          },
+          "p_elo_isotonic": {
+            "n": 7764,
+            "brier": 0.21816755117615313,
+            "log_loss": 0.6267811417292154,
+            "accuracy": 0.6467027305512623
+          },
+          "p_blend": {
+            "n": 7764,
+            "brier": 0.20703126777559447,
+            "log_loss": 0.6003504697329081,
+            "accuracy": 0.6786450283359093
+          }
+        }
+      }
+    }
+  ]
+}
