@@ -15,8 +15,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from alttez.reports.brand import BLUE, COPPER, GRAPHITE, ISOTYPE_SVG, IVORY, SITE, TAGLINE, WARNING
+from alttez.reports.nba_decision_context import DecisionContext, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
-from alttez.reports.nba_telegram import esc
+from alttez.reports.nba_telegram import RESEARCH_NOTE, esc
 from alttez.reports.nba_view import (
     ACCURACY_EXPLAINER,
     BRIER_EXPLAINER,
@@ -41,6 +42,9 @@ MARGIN = 56
 CONTENT = CARD_WIDTH - 2 * MARGIN
 ROW_PADS = (26, 22, 18, 14, 10)
 MIN_ROW_PAD = ROW_PADS[-1]
+SUMMARY_TEXT_PX = 30
+SUMMARY_PAD = 32
+SUMMARY_PANEL_GAP = 28
 
 Rgb = tuple[int, int, int]
 
@@ -224,12 +228,12 @@ def _section_label(c: Canvas, y: float, text: str, right: str | None = None) -> 
     return y + 44
 
 
-def _header(c: Canvas) -> float:
+def _header(c: Canvas, label_px: float = 18, brand_px: float = 26) -> float:
     c.isotype(MARGIN, 44, 40)
     x = MARGIN + 54
-    c.text(x, 73, "ALT", DISPLAY, 26, INK, tracking=3.6)
-    c.text(x + c.width_of("ALT", DISPLAY, 26, 3.6) + 3.6, 73, "TEZ", DISPLAY, 26, COPPER_RGB, tracking=3.6)
-    c.text(MARGIN + CONTENT, 71, "NBA DAILY", STRONG, 18, LABEL, align="r", tracking=2.4)
+    c.text(x, 73, "ALT", DISPLAY, brand_px, INK, tracking=3.6)
+    c.text(x + c.width_of("ALT", DISPLAY, brand_px, 3.6) + 3.6, 73, "TEZ", DISPLAY, brand_px, COPPER_RGB, tracking=3.6)
+    c.text(MARGIN + CONTENT, 71, "NBA DAILY", STRONG, label_px, LABEL, align="r", tracking=2.4)
     c.rect(MARGIN, 104, CONTENT, 1, FAINT)
     return 104
 
@@ -548,17 +552,148 @@ def _fit(view: DigestView) -> tuple[int, float, int]:
     return height, MIN_ROW_PAD, shown
 
 
-def render_nba_card(digest: DigestInput) -> bytes:
+@dataclass(frozen=True, slots=True)
+class Item:
+    title: str
+    detail: str
+    tag: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Panel:
+    label: str
+    items: tuple[Item, ...]
+
+
+def _summary_panels(context: DecisionContext) -> tuple[Panel, ...]:
+    lean: list[Item] = []
+    for group in context.strongest_groups:
+        for i, r in enumerate(group):
+            last = i == len(group) - 1
+            lean.append(Item(r.call, group_record(group) if last else "", "no line" if r.no_line else None))
+    if not lean:
+        lean.append(Item("No games today", "Nothing is scheduled in the window."))
+    differ = [
+        Item(f"{r.home_abbreviation} {abs(r.market_gap or 0.0):.1f} pts", r.gap_sentence) for r in context.disagreements[:2]
+    ]
+    if context.agreement_sentence:
+        differ.append(Item("No gap to weigh", context.agreement_sentence))
+    differ.append(Item("Earlier record", context.disagreement.sentence))
+    ignore: list[Item] = []
+    if context.per_game:
+        flips = len(context.coin_flips)
+        ignore.append(Item(f"{flips} coin flip{'s' if flips != 1 else ''}" if flips else "No coin flips", context.coin_flip_sentence or ""))
+    cost = context.no_line_cost.sentence
+    if context.no_line:
+        ignore.append(Item(f"{len(context.no_line)} without a line", f"{context.no_line_sentence} {cost}"))
+    else:
+        ignore.append(Item("Without a line", cost))
+    return (Panel("WHAT TO LEAN ON", tuple(lean)), Panel("WHERE MODEL AND MARKET DIFFER", tuple(differ)), Panel("WHAT TO IGNORE", tuple(ignore)))
+
+
+def _panel(c: Canvas, panel: Panel, y: float) -> float:
+    width = CONTENT - 2 * SUMMARY_PAD
+    laid_out = [(item, c.wrap(item.detail, BODY, SUMMARY_TEXT_PX, width)) for item in panel.items]
+    height = SUMMARY_PAD + 30 + sum(58 + 40 * len(lines) + 22 for _, lines in laid_out) + SUMMARY_PAD - 22
+    top = y
+    c.rrect(MARGIN, top, CONTENT, height, 18, fill=PANEL, outline=FAINT)
+    x = MARGIN + SUMMARY_PAD
+    y += SUMMARY_PAD + 24
+    c.text(x, y, panel.label, STRONG, SUMMARY_TEXT_PX, COPPER_RGB, tracking=2.0)
+    for item, lines in laid_out:
+        y += 58
+        c.text(x, y, item.title, DISPLAY, 38, INK)
+        if item.tag:
+            c.text(MARGIN + CONTENT - SUMMARY_PAD, y, item.tag.upper(), STRONG, SUMMARY_TEXT_PX, WARN_RGB, align="r", tracking=1.2)
+        for line in lines:
+            y += 40
+            c.text(x, y, line, BODY, SUMMARY_TEXT_PX, DIM)
+        y += 22
+    return top + height + SUMMARY_PANEL_GAP
+
+
+def _summary_hero(c: Canvas, view: DigestView, context: DecisionContext, y: float) -> float:
+    y += 60
+    c.text(MARGIN, y, long_date(view.today).upper(), STRONG, SUMMARY_TEXT_PX, COPPER_RGB, tracking=2.4)
+    y += 22
+    for line in c.wrap(context.headline, DISPLAY, 42, CONTENT):
+        y += 56
+        c.text(MARGIN, y, line, DISPLAY, 42, INK)
+    for line in c.wrap(view.coverage_sentence, BODY, SUMMARY_TEXT_PX, CONTENT):
+        y += 44
+        c.text(MARGIN, y, line, BODY, SUMMARY_TEXT_PX, DIM)
+    return y + 40
+
+
+def _summary_footer(c: Canvas, view: DigestView, y: float) -> float:
+    c.rect(MARGIN, y, CONTENT, 1, FAINT)
+    y += 20
+    y = c.paragraph(MARGIN, y + 36, RESEARCH_NOTE, BODY, SUMMARY_TEXT_PX, DIM, CONTENT, 40)
+    y += 14
+    c.text(MARGIN, y + 20, TAGLINE, STRONG, SUMMARY_TEXT_PX, COPPER_RGB, tracking=1.6)
+    c.text(MARGIN + CONTENT, y + 20, SITE, BODY, SUMMARY_TEXT_PX, LABEL, align="r")
+    y = c.paragraph(MARGIN, y + 66, view.attribution, BODY, SUMMARY_TEXT_PX, LABEL, CONTENT, 38)
+    return y + 30
+
+
+def _compose_summary(c: Canvas, view: DigestView, context: DecisionContext) -> float:
+    y = _header(c, label_px=SUMMARY_TEXT_PX, brand_px=SUMMARY_TEXT_PX)
+    y = _summary_hero(c, view, context, y)
+    for panel in _summary_panels(context):
+        y = _panel(c, panel, y)
+    return _summary_footer(c, view, y)
+
+
+def _render_summary(view: DigestView, context: DecisionContext) -> bytes:
+    height = round(_compose_summary(Canvas(0, dry=True), view, context))
+    canvas = Canvas(height)
+    _compose_summary(canvas, view, context)
+    return canvas.png()
+
+
+def render_nba_card(digest: DigestInput, context: DecisionContext | None = None) -> bytes:
+    """The full card, or with a decision context the short summary card (the slate stays in the report)."""
     view = build_view(digest)
+    if context is not None:
+        return _render_summary(view, context)
     height, pad, shown = _fit(view)
     canvas = Canvas(height)
     _compose(canvas, view, pad, shown)
     return canvas.png()
 
 
-def nba_card_caption(digest: DigestInput) -> str:
+def _decision_caption(view: DigestView, context: DecisionContext) -> list[str]:
+    parts = [f"<b>ALTTEZ NBA</b>  {esc(long_date(view.today))}", f"<b>{esc(context.headline)}.</b>"]
+    if context.per_game:
+        calls = [
+            ", ".join(f"{r.favorite_abbreviation} {pct_whole(r.confidence)}" for r in group) + f" ({group[0].short_record})"
+            for group in context.strongest_groups
+        ]
+        parts.append("<b>Lean on:</b> " + esc("; ".join(calls)) + ".")
+    record = context.disagreement
+    if context.disagreements:
+        gaps = ", ".join(f"{r.home_abbreviation} {abs(r.market_gap or 0.0):.1f} pts" for r in context.disagreements[:3])
+        differ = f"{gaps}; {record.short_sentence}"
+    elif context.agreement_sentence:
+        differ = f"none today; {record.short_sentence}"
+    else:
+        differ = record.short_sentence
+    parts.append("<b>Differ:</b> " + esc(differ) + ".")
+    ignore = []
+    if context.per_game:
+        flips = len(context.coin_flips)
+        ignore.append(f"{flips} coin flip{'' if flips == 1 else 's'}")
+        unlined = len(context.no_line)
+        ignore.append(f"{unlined} game{'' if unlined == 1 else 's'} with no line")
+    parts.append("<b>Ignore:</b> " + esc(", ".join(ignore) + ". Details in the report." if ignore else "nothing today."))
+    return parts
+
+
+def nba_card_caption(digest: DigestInput, context: DecisionContext | None = None) -> str:
     """Telegram caption (HTML parse mode) for the card, within the 1,024 character limit."""
     view = build_view(digest)
+    if context is not None:
+        return "\n\n".join(_decision_caption(view, context))
     parts = [f"<b>ALTTEZ NBA</b>  {esc(long_date(view.today))}", f"<b>{esc(view.headline)}.</b>", esc(view.subhead)]
     likes = [f"{esc(g.favorite)} {pct_whole(g.favorite_probability)}" for g in view.strongest]
     if likes:

@@ -93,6 +93,7 @@ def pct_whole(p: float) -> str:
 
 @dataclass(frozen=True, slots=True)
 class GameView:
+    game_id: int
     away_abbreviation: str
     home_abbreviation: str
     tipoff: datetime
@@ -332,6 +333,7 @@ class DigestView:
 def _game_view(planned) -> GameView:
     row = planned.row
     return GameView(
+        game_id=row.game_id,
         away_abbreviation=planned.away_abbreviation,
         home_abbreviation=planned.home_abbreviation,
         tipoff=row.tipoff_utc,

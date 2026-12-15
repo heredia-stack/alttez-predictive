@@ -12,8 +12,9 @@ from functools import lru_cache
 
 from alttez.reports.brand import ISOTYPE_SVG, SITE, TAGLINE, brand_css
 from alttez.reports.nba_card import ASSETS, BODY, DISPLAY, STRONG
+from alttez.reports.nba_decision_context import SERVED_MODEL_IDS, ConfidenceBand, DecisionContext, GameReading
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
-from alttez.reports.nba_telegram import esc
+from alttez.reports.nba_telegram import RECORD_EXPLAINER, RESEARCH_NOTE, esc
 from alttez.reports.nba_view import (
     ACCURACY_EXPLAINER,
     BRIER_EXPLAINER,
@@ -122,11 +123,29 @@ REPORT_CSS = """
     .fineprint { margin: 28px 0 0; color: rgba(245,247,248,0.5); font-size: 12px; }
     .fineprint p { margin: 2px 0; }
     .footer { flex-wrap: wrap; gap: 6px 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+    .chip { padding: 2px 10px; border-radius: 99px; border: 1px solid var(--line); color: rgba(245,247,248,0.72); font-size: 12px; font-weight: 600; }
+    .chip.warn { color: var(--warning); border-color: rgba(245,158,11,0.45); }
+    .record { margin: 10px 0 0; color: rgba(245,247,248,0.72); font-size: 13px; }
+    .scroll { overflow-x: auto; }
+    table.bands { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 0; }
+    table.bands caption { text-align: left; font-weight: 600; font-size: 16px; padding: 14px 0 6px; }
+    table.bands th, table.bands td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+    table.bands td { white-space: nowrap; }
+    table.bands td[colspan] { white-space: normal; }
+    table.bands th:first-child, table.bands td:first-child { text-align: left; }
+    table.bands th { color: rgba(245,247,248,0.58); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    table.bands tr.thin td { color: rgba(245,247,248,0.5); }
+    table.bands small { display: block; color: var(--copper); font-size: 11px; font-weight: 600; }
+    .note + .figures { margin-top: 14px; }
+    .versus { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 14px 0 0; }
     @media (min-width: 880px) {
       .games { grid-template-columns: 1fr 1fr; gap: 12px; }
       .wrap { padding: 30px 28px 64px; }
     }
     @media (max-width: 520px) {
+      table.bands { font-size: 13px; }
+      table.bands th, table.bands td { padding: 7px 6px; }
       .tile { padding: 14px 16px; }
       .tile .value { font-size: 26px; margin: 6px 0 2px; }
       .tiles { gap: 10px; }
@@ -225,7 +244,21 @@ def _callout(view: DigestView) -> str:
     )
 
 
-def _game(game: GameView) -> str:
+def _chips(reading: GameReading | None) -> str:
+    if reading is None:
+        return ""
+    chips = []
+    if reading.coin_flip:
+        chips.append('<span class="chip warn">coin flip: no edge</span>')
+    if reading.no_line:
+        chips.append('<span class="chip">no line: model alone</span>')
+    if reading.disagrees:
+        chips.append('<span class="chip warn">differs from the market</span>')
+    shown = f'<div class="chips">{"".join(chips)}</div>' if chips else ""
+    return f'{shown}<p class="record">{_esc(reading.trust_sentence)}.</p>'
+
+
+def _game(game: GameView, reading: GameReading | None = None) -> str:
     away_fav = game.p_home < 0.5
     away_fade = "" if away_fav else ' class="fade"'
     home_fade = ' class="fade"' if away_fav else ""
@@ -233,14 +266,16 @@ def _game(game: GameView) -> str:
     away_pct, home_pct = 100 * (1 - game.p_home), 100 * game.p_home
     tick = ""
     mid = ""
+    gap = reading.market_gap if reading is not None else game.gap_points
+    disagrees = reading.disagrees if reading is not None else game.disagrees
     if game.p_market is not None:
-        warn = " warn" if game.disagrees else ""
+        warn = " warn" if disagrees else ""
         tick = f'<span class="tick{warn}" style="--market:{100 * (1 - game.p_market):.2f}"></span>'
-        mid = f'<span class="mid{warn}">market {pct(game.p_market)} &middot; model {(game.gap_points or 0.0):+.1f} pts</span>'
+        mid = f'<span class="mid{warn}">market {pct(game.p_market)} &middot; model {(gap or 0.0):+.1f} pts</span>'
     label = f"{game.away} {away_pct:.0f}%, {game.home} {home_pct:.0f}%"
     if game.p_market is not None:
         label += f", market has {game.home} at {pct(game.p_market)}"
-    flag = " flag" if game.disagrees else ""
+    flag = " flag" if disagrees else ""
     return (
         f'<article class="game{flag}">'
         f'<div class="teams"><span{away_fade}>{_esc(game.away)}</span><time>{_esc(game.clock)}</time>'
@@ -248,11 +283,11 @@ def _game(game: GameView) -> str:
         f'<div class="bar" role="img" aria-label="{_esc(label)}" style="--away:{away_pct:.2f}">'
         f'<span class="away"></span><span class="home"></span>{tick}</div>'
         f'<div class="nums"><span{away_fade}>{away_pct:.0f}%</span>{mid}'
-        f"<span{home_fade}>{home_pct:.0f}%</span></div></article>"
+        f"<span{home_fade}>{home_pct:.0f}%</span></div>{_chips(reading)}</article>"
     )
 
 
-def _slate(view: DigestView) -> str:
+def _slate(view: DigestView, context: DecisionContext | None = None) -> str:
     if not view.games:
         return ""
     parts = [
@@ -263,7 +298,8 @@ def _slate(view: DigestView) -> str:
     ]
     for day, games in view.by_day:
         parts.append(f'<h3 class="day">{_esc(short_date(day))}<small>{len(games)} games</small></h3>')
-        parts.append(f'<div class="games">{"".join(_game(g) for g in games)}</div>')
+        cards = "".join(_game(g, context.reading(g.game_id) if context else None) for g in games)
+        parts.append(f'<div class="games">{cards}</div>')
     return "".join(parts)
 
 
@@ -362,9 +398,111 @@ def _fineprint(view: DigestView) -> str:
     return '<div class="fineprint">' + "".join(f"<p>{_esc(t)}</p>" for t in lines if t) + "</div>"
 
 
-def render_nba_report_html(digest: DigestInput) -> str:
+def _decision_tiles(context: DecisionContext) -> str:
+    games = context.per_game
+    if games:
+        top = context.strongest[0]
+        lean = _tile("What to lean on", top.call, top.short_record)
+        flagged = context.disagreements
+        if flagged:
+            differ = _tile("Where they differ", f"{len(flagged)} of {len(games)} games", f"widest: {flagged[0].home}, {abs(flagged[0].market_gap or 0.0):.1f} pts")
+        else:
+            differ = _tile("Where they differ", "No gap", "no game is 3 points or more from the market")
+        flips, unlined = len(context.coin_flips), len(context.no_line)
+        ignore = _tile("What to ignore", f"{flips} coin flip{'s' if flips != 1 else ''}", f"{unlined} of {len(games)} games have no line")
+    else:
+        lean = _tile("What to lean on", "No games", "nothing scheduled in the window")
+        differ = _tile("Where they differ", "No games", "nothing to compare today")
+        ignore = _tile("What to ignore", "No games", "nothing to set aside today")
+    return f'<div class="tiles">{lean}{differ}{ignore}</div>'
+
+
+def _band_rows(bands: tuple[ConfidenceBand, ...], today_band: dict[tuple[str, float], int]) -> str:
+    rows = []
+    for band in bands:
+        today = today_band.get((band.model_id, band.low), 0)
+        mark = f"<small>{today} today</small>" if today else ""
+        if band.enough:
+            cells = (
+                f"<td>{band.n:,}</td><td>{pct(band.hit_rate)}</td>"
+                f"<td>{100 * band.ci_low:.1f} to {100 * band.ci_high:.1f}%</td>"
+            )
+            cls = ""
+        else:
+            cells = f'<td>{band.n:,}</td><td colspan="2">too few games to say</td>'
+            cls = ' class="thin"'
+        rows.append(f"<tr{cls}><td>{round(100 * band.low)} to {round(100 * band.high)}%{mark}</td>{cells}</tr>")
+    return "".join(rows)
+
+
+def _band_tables(context: DecisionContext) -> str:
+    today_band: dict[tuple[str, float], int] = {}
+    for reading in context.per_game:
+        key = (SERVED_MODEL_IDS[reading.served_model], reading.band.low)
+        today_band[key] = today_band.get(key, 0) + 1
+    captions = {
+        "p_blend": "Calls made with a betting line (the blend of the model and the line)",
+        "p_elo_platt": "Calls made without a line (the rating model alone)",
+    }
+    tables = "".join(
+        f'<div class="scroll"><table class="bands"><caption>{_esc(captions[model_id])}</caption>'
+        "<thead><tr><th>Model gave a side</th><th>Games</th><th>Won</th><th>95% range</th></tr></thead>"
+        f"<tbody>{_band_rows(context.bands_for(model_id), today_band)}</tbody></table></div>"
+        for model_id in ("p_blend", "p_elo_platt")
+    )
+    return (
+        '<h2 class="section">How far to trust a call <small>earlier games, walk-forward</small></h2>'
+        f'<p class="note">{_esc(RECORD_EXPLAINER)} A band with fewer than 50 games is not read.</p>{tables}'
+    )
+
+
+def _disagreement_section(context: DecisionContext) -> str:
+    record = context.disagreement
+    today = "".join(
+        f'<section class="callout"><div class="label">{_esc(r.away)} at {_esc(r.home)}</div>'
+        f'<div class="head"><span class="team">{_esc(r.home)}</span><span class="gap warn">{abs(r.market_gap or 0.0):.1f} pts</span></div>'
+        f'<div class="compare"><span class="name">Model</span><span class="meter"><span style="width:{100 * r.p_home_elo:.1f}%"></span></span>'
+        f'<span class="value">{pct(r.p_home_elo)}</span></div>'
+        f'<div class="compare"><span class="name">Market</span><span class="meter market"><span style="width:{100 * (r.p_home_market or 0):.1f}%"></span></span>'
+        f'<span class="value">{pct(r.p_home_market or 0.0)}</span></div></section>'
+        for r in context.disagreements
+    )
+    note = context.agreement_sentence or ""
+    figures = ""
+    if record.enough:
+        figures = (
+            '<div class="figures">'
+            + _figure(pct(record.market_closer_share, 0), "market was closer", f"{record.n:,} earlier games")
+            + _figure(f"{record.brier_market:.4f}", "market Brier score", "same games")
+            + _figure(f"{record.brier_model:.4f}", "model Brier score", "same games")
+            + "</div>"
+        )
+    return (
+        '<h2 class="section">Where the model and the market differ '
+        f"<small>gap of {DISAGREEMENT_POINTS:.0f} points or more</small></h2>"
+        f'{today}{f"<p class=\"note\">{_esc(note)}</p>" if note else ""}'
+        f'<p class="note">{_esc(record.sentence)}</p>{figures}'
+    )
+
+
+def _ignore_section(context: DecisionContext) -> str:
+    sentences = (context.coin_flip_sentence, context.no_line_sentence, context.no_line_cost.sentence)
+    items = "".join(f"<li>{_esc(t)}</li>" for t in sentences if t)
+    return f'<h2 class="section">What to set aside</h2><ul class="note">{items}</ul>'
+
+
+def render_nba_report_html(digest: DigestInput, context: DecisionContext | None = None) -> str:
     view = build_view(digest)
     title = f"ALTTEZ NBA {view.today.isoformat()}"
+    headline, sub = (view.headline, view.subhead) if context is None else (f"{context.headline}.", view.coverage_sentence)
+    if context is None:
+        top = f"{_tiles(view)}{_callout(view)}{_skipped(view)}{_slate(view)}"
+    else:
+        top = (
+            f"{_decision_tiles(context)}{_skipped(view)}{_band_tables(context)}{_disagreement_section(context)}"
+            f"{_ignore_section(context)}{_slate(view, context)}"
+        )
+    research = f'<p class="note">{_esc(RESEARCH_NOTE)}</p>' if context is not None else ""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -372,8 +510,8 @@ def render_nba_report_html(digest: DigestInput) -> str:
         f"<style>{_font_face_css()}{brand_css()}{REPORT_CSS}</style></head><body><div class=\"wrap\">"
         f'<div class="topbar">{_isotype()}<span class="brand">ALT<b>TEZ</b></span><span class="subtitle">NBA daily</span></div>'
         f'<header class="hero"><p class="kicker">{_esc(long_date(view.today))}</p>'
-        f'<h1>{_esc(view.headline)}</h1><p class="sub">{_esc(view.subhead)}</p></header>'
-        f"{_tiles(view)}{_callout(view)}{_skipped(view)}{_slate(view)}{_scoreboard(view)}{_fineprint(view)}"
+        f'<h1>{_esc(headline)}</h1><p class="sub">{_esc(sub)}</p></header>'
+        f"{top}{_scoreboard(view)}{research}{_fineprint(view)}"
         f'<div class="footer"><span class="tag">{_esc(TAGLINE)}</span><span>{_esc(SITE)}</span></div>'
         "</div></body></html>"
     )
@@ -383,9 +521,23 @@ def nba_report_filename(digest: DigestInput) -> str:
     return f"alttez-nba-{digest.today.isoformat()}.html"
 
 
-def build_nba_report_message(digest: DigestInput) -> str:
+def _decision_message(view: DigestView, context: DecisionContext, filename: str) -> str:
+    parts = [f"<b>ALTTEZ NBA</b>  {esc(short_date(view.today))}", f"<b>{esc(context.headline)}.</b>"]
+    if context.per_game:
+        flips = len(context.coin_flips)
+        parts.append(esc(f"{flips} of {len(context.per_game)} games are close to a coin flip; the model has no edge there."))
+    parts.append(f"Open the attached file {filename} for every game, the evidence behind each call and the scoreboard.")
+    message = "\n\n".join(parts)
+    if len(message) > MESSAGE_LIMIT:
+        message = "\n\n".join([parts[0], parts[1], parts[-1]])
+    return message
+
+
+def build_nba_report_message(digest: DigestInput, context: DecisionContext | None = None) -> str:
     """Telegram message (HTML parse mode) that goes with the report file, at most 600 characters."""
     view = build_view(digest)
+    if context is not None:
+        return _decision_message(view, context, nba_report_filename(digest))
     parts = [f"<b>ALTTEZ NBA</b>  {esc(short_date(view.today))}", f"<b>{esc(view.headline)}.</b>"]
     if view.games:
         top = view.strongest[0]

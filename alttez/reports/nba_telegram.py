@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 
+from alttez.reports.nba_decision_context import DecisionContext, GameReading, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
 from alttez.reports.nba_view import (
     ACCURACY_EXPLAINER,
@@ -29,6 +30,12 @@ BAR_CELLS = 10
 MAX_MARKET_ROWS = 6
 MAX_NOTE_CHARS = 300
 PART_PREFIX_RESERVE = 60
+MAX_CALLS = 3
+RESEARCH_NOTE = "Statistical research on how far to trust a probability, not betting advice."
+RECORD_EXPLAINER = (
+    "A record counts earlier games in which the model gave a side the same range of probability and shows how often "
+    "that side won, with a 95% range. The more games, the narrower the range."
+)
 
 
 def esc(text: str) -> str:
@@ -74,13 +81,20 @@ class Section:
         return pieces
 
 
-def _game_line(game: GameView) -> str:
+def _tags(reading: GameReading | None) -> str:
+    if reading is None:
+        return ""
+    tags = [name for name, on in (("coin flip", reading.coin_flip), ("no line", reading.no_line)) if on]
+    return f" <i>({', '.join(tags)})</i>" if tags else ""
+
+
+def _game_line(game: GameView, reading: GameReading | None = None) -> str:
     away, home = esc(game.away), esc(game.home)
     if game.p_home >= 0.5:
         names = f"{away} at <b>{home}</b>"
     else:
         names = f"<b>{away}</b> at {home}"
-    return f"<code>{text_bar(game.p_home)}</code> {pct_whole(game.p_home)} {names}"
+    return f"<code>{text_bar(game.p_home)}</code> {pct_whole(game.p_home)} {names}{_tags(reading)}"
 
 
 def _likes(view: DigestView) -> Section | None:
@@ -92,6 +106,33 @@ def _likes(view: DigestView) -> Section | None:
     ]
     lines.append(quote(view.strongest[0].explainer))
     return Section("What the model likes", tuple(lines))
+
+
+def _lean_on(context: DecisionContext) -> Section | None:
+    if not context.per_game:
+        return None
+    lines: list[str] = []
+    number = 0
+    for group in context.strongest_groups:
+        for r in group:
+            number += 1
+            lines.append(f"{number}. {bold(r.call)}{_tags(r)}")
+        lines.append(esc(group_record(group)))
+    lines.append(quote(RECORD_EXPLAINER))
+    return Section("What to lean on", tuple(lines))
+
+
+def _differ(context: DecisionContext) -> Section:
+    lines = [bold(r.gap_sentence) for r in context.disagreements[:MAX_CALLS]]
+    if context.agreement_sentence:
+        lines.append(esc(context.agreement_sentence))
+    lines.append(esc(context.disagreement.sentence))
+    return Section("Where the model and the market differ", tuple(lines))
+
+
+def _ignore(context: DecisionContext) -> Section:
+    sentences = (context.coin_flip_sentence, context.no_line_sentence, context.no_line_cost.sentence)
+    return Section("What to ignore", tuple(esc(sentence) for sentence in sentences if sentence))
 
 
 def _market_line(game: GameView) -> str:
@@ -142,7 +183,7 @@ def _track_record(view: DigestView) -> Section | None:
     return Section("Track record", tuple(lines))
 
 
-def _slate(view: DigestView) -> list[Section]:
+def _slate(view: DigestView, context: DecisionContext | None = None) -> list[Section]:
     if not view.games:
         return []
     sections = [
@@ -155,7 +196,9 @@ def _slate(view: DigestView) -> list[Section]:
         )
     ]
     for day, games in view.by_day:
-        sections.append(Section(short_date(day), tuple(_game_line(g) for g in games)))
+        sections.append(
+            Section(short_date(day), tuple(_game_line(g, context.reading(g.game_id) if context else None) for g in games))
+        )
     return sections
 
 
@@ -166,10 +209,12 @@ def _skipped(view: DigestView) -> Section | None:
     return Section("Not predicted", lines)
 
 
-def _footer(view: DigestView) -> Section:
+def _footer(view: DigestView, context: DecisionContext | None = None) -> Section:
     lines = [
         esc(f"{view.unresolved} earlier predictions are still waiting for a result."),
     ]
+    if context is not None:
+        lines.append(esc(RESEARCH_NOTE))
     if view.data_note:
         lines.append(esc(view.data_note))
     lines.extend(esc(note[:MAX_NOTE_CHARS]) for note in view.notes)
@@ -177,22 +222,31 @@ def _footer(view: DigestView) -> Section:
     return Section(None, ("<i>" + "\n".join(lines) + "</i>",))
 
 
-def build_nba_telegram_messages(digest: DigestInput) -> list[str]:
+def build_nba_telegram_messages(digest: DigestInput, context: DecisionContext | None = None) -> list[str]:
     view = build_view(digest)
-    head = [
-        f"<b>ALTTEZ NBA</b>  {esc(long_date(view.today))}",
-        "",
-        bold(view.headline),
-        esc(view.subhead),
-    ]
+    if context is None:
+        head = [
+            f"<b>ALTTEZ NBA</b>  {esc(long_date(view.today))}",
+            "",
+            bold(view.headline),
+            esc(view.subhead),
+        ]
+        body = [_likes(view), _market(view)]
+    else:
+        head = [
+            f"<b>ALTTEZ NBA</b>  {esc(long_date(view.today))}",
+            "",
+            bold(f"{context.headline}."),
+            esc(view.coverage_sentence),
+        ]
+        body = [_lean_on(context), _differ(context), _ignore(context)]
     sections: list[Section | None] = [
         Section(None, tuple(head)),
-        _likes(view),
-        _market(view),
+        *body,
         _track_record(view),
-        *_slate(view),
+        *_slate(view, context),
         _skipped(view),
-        _footer(view),
+        _footer(view, context),
     ]
     limit = TELEGRAM_MESSAGE_LIMIT - PART_PREFIX_RESERVE
     pieces = [piece for s in sections if s is not None for piece in s.pieces(limit)]
