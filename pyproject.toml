@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "alttez-predictive"
 version = "0.1.0"
@@ -5,6 +9,41 @@ requires-python = ">=3.13"
 description = "Football and NBA win-probability engine with walk-forward validation"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE.txt"]
+# Lower bounds are the versions pinned in requirements.txt. requirements.txt
+# stays the exact install the daily process uses.
+dependencies = [
+    "imbalanced-learn>=0.14.1",
+    "joblib>=1.5.3",
+    "numpy>=2.4.6",
+    "optuna>=4.8.0",
+    "pandas>=3.0.3",
+    "psycopg[binary]>=3.3.4",  # PostgreSQL driver, loaded by SQLAlchemy from the URL
+    "pyarrow>=24.0.0",  # pandas reads the NBA parquet files through it
+    "pydantic>=2",
+    "pymc>=6.0.1",
+    "requests>=2.34.2",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.1",
+    "SQLAlchemy>=2.0.49",
+    "tqdm>=4.67.3",
+    "xgboost>=3.2.0",
+]
+
+[project.optional-dependencies]
+dashboard = [
+    "altair>=6.1.0",
+    "streamlit>=1.57.0",
+]
+explorer = [
+    "matplotlib>=3.10.9",
+]
+dev = [
+    "ruff==0.17.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["alttez*"]
 
 [tool.alttez.unittest]
 start-directory = "tests"
