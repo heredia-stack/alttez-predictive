@@ -126,34 +126,50 @@ class BandTests(unittest.TestCase):
         self.assertEqual(len(context.bands), 10)
 
 
-class DisagreementTests(unittest.TestCase):
-    def test_record_counts_only_gaps_of_three_points_or_more_and_scores_both_sides(self):
+def tier(tiers, points):
+    return next(t for t in tiers if t.gap_points == points)
+
+
+class DisagreementTierTests(unittest.TestCase):
+    def test_each_tier_counts_every_lined_game_at_or_above_its_gap_and_scores_both_sides(self):
         rows = [
-            (1, None, 0.60, 0.50),  # gap 10, model closer to a home win
+            (1, None, 0.60, 0.50),  # gap 10, the Elo-only view is closer to a home win
             (1, None, 0.30, 0.45),  # gap 15, market closer
-            (0, None, 0.47, 0.44),  # gap of exactly 3 points, market closer to a home loss
-            (1, None, 0.52, 0.50),  # gap 2, left out
-            (1, None, 0.50, 0.50),  # identical, left out
-            (1, None, 0.90, None),  # no line, left out
+            (0, None, 0.47, 0.44),  # gap 3, market closer to a home loss
+            (1, None, 0.52, 0.50),  # gap 2, below every tier
+            (1, None, 0.50, 0.50),  # identical
+            (1, None, 0.90, None),  # no line, not a lined game
         ]
-        record = ctx.disagreement_record(frame(rows))
-        self.assertEqual(record.n, 3)
-        self.assertAlmostEqual(record.market_closer_share, 2 / 3)
-        self.assertAlmostEqual(record.brier_model, (0.4**2 + 0.7**2 + 0.47**2) / 3)
-        self.assertAlmostEqual(record.brier_market, (0.5**2 + 0.55**2 + 0.44**2) / 3)
-        self.assertAlmostEqual(record.model_closer_share, 1 / 3)
+        tiers = ctx.disagreement_tiers(frame(rows))
+        self.assertEqual([t.gap_points for t in tiers], list(ctx.GAP_TIERS))
+        self.assertEqual([t.n for t in tiers], [3, 2, 2, 2, 1, 1])
+        widest, narrowest = tier(tiers, 15), tier(tiers, 3)
+        self.assertAlmostEqual(narrowest.share_of_lined, 3 / 5)
+        self.assertAlmostEqual(narrowest.market_closer_share, 2 / 3)
+        self.assertAlmostEqual(narrowest.brier_model, (0.4**2 + 0.7**2 + 0.47**2) / 3)
+        self.assertAlmostEqual(narrowest.brier_market, (0.5**2 + 0.55**2 + 0.44**2) / 3)
+        self.assertAlmostEqual(narrowest.model_closer_share, 1 / 3)
+        self.assertAlmostEqual(tier(tiers, 10).market_closer_share, 1 / 2)
+        self.assertEqual((widest.market_closer_share, widest.brier_model, widest.brier_market), (1.0, 0.7**2, 0.55**2))
 
-    def test_no_gap_that_large_gives_an_empty_record_that_says_it_cannot_say(self):
-        record = ctx.disagreement_record(frame([(1, None, 0.55, 0.55)] * 80))
-        self.assertEqual(record.n, 0)
-        self.assertTrue(math.isnan(record.market_closer_share))
-        self.assertIn("too few", record.sentence)
+    def test_a_gap_on_a_tier_boundary_counts_in_it_despite_float_error_and_one_just_under_does_not(self):
+        rows = [(1, None, 0.45, 0.40), (1, None, 0.60, 0.50), (1, None, 0.5999, 0.50)]
+        tiers = ctx.disagreement_tiers(frame(rows))
+        self.assertEqual((tier(tiers, 5).n, tier(tiers, 10).n), (3, 1))
 
-    def test_fewer_than_fifty_disagreements_are_too_few_to_say(self):
-        record = ctx.disagreement_record(frame([(1, None, 0.60, 0.50)] * 49))
-        self.assertFalse(record.enough)
-        self.assertIn("too few", record.sentence)
-        self.assertTrue(ctx.disagreement_record(frame([(1, None, 0.60, 0.50)] * 50)).enough)
+    def test_no_gap_that_large_gives_empty_tiers_that_say_they_cannot_say(self):
+        tiers = ctx.disagreement_tiers(frame([(1, None, 0.55, 0.55)] * 80))
+        for t in tiers:
+            self.assertEqual(t.n, 0)
+            self.assertTrue(math.isnan(t.market_closer_share))
+            self.assertIn("too few", t.sentence)
+        self.assertIsNone(ctx.build_decision_context(snapshot([(1, None, 0.55, 0.55)] * 80), digest()).tier_sentence)
+
+    def test_fewer_than_fifty_games_in_a_tier_are_too_few_to_say(self):
+        thin = ctx.disagreement_tiers(frame([(1, None, 0.60, 0.50)] * 49))[0]
+        self.assertFalse(thin.enough)
+        self.assertIn("too few", thin.sentence)
+        self.assertTrue(ctx.disagreement_tiers(frame([(1, None, 0.60, 0.50)] * 50))[0].enough)
 
     def test_cost_of_no_line_scores_both_on_the_lined_games_only(self):
         cost = ctx.no_line_cost(frame([(1, None, 0.8, 0.9), (0, None, 0.6, 0.5), (1, None, 0.7, None)]))
@@ -161,12 +177,20 @@ class DisagreementTests(unittest.TestCase):
         self.assertAlmostEqual(cost.brier_elo_platt, (0.2**2 + 0.6**2) / 2)
         self.assertAlmostEqual(cost.brier_market, (0.1**2 + 0.5**2) / 2)
 
-    def test_the_real_snapshot_has_a_large_record_whose_two_shares_add_to_one(self):
-        loaded = read_snapshot(SNAPSHOT_DIR)
-        record = ctx.disagreement_record(loaded.frames[NBA])
-        self.assertGreater(record.n, 1000)
-        self.assertTrue(0 < record.market_closer_share < 1)
-        self.assertAlmostEqual(record.market_closer_share + record.model_closer_share, 1.0)
+    def test_in_the_real_snapshot_a_wider_gap_means_the_market_was_closer_more_often(self):
+        tiers = ctx.disagreement_tiers(read_snapshot(SNAPSHOT_DIR).frames[NBA])
+        self.assertTrue(all(t.enough for t in tiers))
+        shares = [t.market_closer_share for t in tiers]
+        self.assertEqual(shares, sorted(shares), "the card says the wider the gap, the more often the market was right")
+        self.assertEqual([t.n for t in tiers], sorted((t.n for t in tiers), reverse=True))
+        for t in tiers:
+            self.assertAlmostEqual(t.market_closer_share + t.model_closer_share, 1.0)
+
+    def test_the_headline_gap_is_a_tier_that_flags_fewer_than_three_lined_games_in_ten(self):
+        tiers = ctx.disagreement_tiers(read_snapshot(SNAPSHOT_DIR).frames[NBA])
+        self.assertIn(ctx.HEADLINE_GAP_POINTS, ctx.GAP_TIERS)
+        self.assertLess(tier(tiers, ctx.HEADLINE_GAP_POINTS).share_of_lined, 0.3)
+        self.assertGreater(tier(tiers, 3).share_of_lined, 0.7)
 
 
 class ReadingTests(unittest.TestCase):
@@ -196,17 +220,26 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("no betting line", reading.gap_sentence)
 
     def test_a_lined_game_is_judged_by_the_blend_and_gapped_with_elo(self):
-        (reading,) = self.build(planned(1, p_served=0.62, p_elo=0.55, market=0.60)).per_game
+        (reading,) = self.build(planned(1, p_served=0.62, p_elo=0.45, market=0.60)).per_game
         self.assertFalse(reading.no_line)
         self.assertEqual(reading.band.model_id, "p_blend")
-        self.assertAlmostEqual(reading.market_gap, -5.0)
+        self.assertAlmostEqual(reading.market_gap, -15.0)
         self.assertTrue(reading.disagrees)
+        self.assertIn("Elo-only view", reading.gap_sentence)
 
-    def test_a_gap_of_exactly_three_points_disagrees_and_two_point_nine_does_not(self):
-        three = self.build(planned(1, p_served=0.47, p_elo=0.47, market=0.44)).per_game[0]
-        under = self.build(planned(2, p_served=0.47, p_elo=0.47, market=0.441)).per_game[0]
-        self.assertTrue(three.disagrees)
-        self.assertFalse(under.disagrees)
+    def test_the_flag_starts_at_ten_points_and_names_the_widest_tier_the_gap_reaches(self):
+        cases = {0.5999: None, 0.60: 10, 0.6199: 10, 0.62: 12, 0.6499: 12, 0.65: 15, 0.80: 15}
+        for p_elo, expected in cases.items():
+            with self.subTest(gap=round(100 * (p_elo - 0.5), 2)):
+                (reading,) = self.build(planned(1, p_served=0.55, p_elo=p_elo, market=0.50)).per_game
+                self.assertEqual(reading.disagrees, expected is not None)
+                self.assertEqual(None if reading.tier is None else reading.tier.gap_points, expected)
+
+    def test_a_gap_below_the_flag_carries_no_tier_record_even_when_it_reaches_a_tier(self):
+        (reading,) = self.build(planned(1, p_served=0.55, p_elo=0.58, market=0.50)).per_game
+        self.assertAlmostEqual(reading.market_gap, 8.0)
+        self.assertIsNone(reading.tier)
+        self.assertIsNone(reading.tier_sentence)
 
     def test_identical_model_and_market_do_not_disagree(self):
         (reading,) = self.build(planned(1, p_served=0.6, p_elo=0.6, market=0.6)).per_game
@@ -221,9 +254,9 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(len(context.no_line), 2)
         self.assertIn("2 of 2 games have no betting line", context.no_line_sentence)
 
-    def test_a_day_with_games_but_no_gap_says_what_that_means(self):
+    def test_a_day_with_games_but_no_wide_gap_says_what_that_means(self):
         context = self.build(planned(1, p_served=0.6, p_elo=0.6, market=0.61), planned(2, p_served=0.6))
-        self.assertIn("no second opinion", context.agreement_sentence)
+        self.assertIn("Elo-only view 10 points or more away from the market, so no call is flagged", context.agreement_sentence)
 
     def test_a_day_with_no_games_has_no_game_sentences_but_keeps_the_evidence(self):
         context = ctx.build_decision_context(self.base, digest())
@@ -249,27 +282,37 @@ class ReadingTests(unittest.TestCase):
 
 class HeadlineTests(unittest.TestCase):
     def setUp(self):
-        self.base = snapshot(filler(120, p=0.65) + [(1, None, 0.60, 0.50)] * 60)
+        self.base = snapshot(filler(120, p=0.65) + [(1, None, 0.75, 0.60)] * 60)
 
     def headline(self, *games):
         return ctx.build_decision_context(self.base, digest(*games)).headline
 
-    def test_a_disagreement_comes_first_and_carries_its_record(self):
-        text = self.headline(planned(1, p_served=0.9, p_elo=0.9), planned(2, p_served=0.6, p_elo=0.55, market=0.62))
-        self.assertIn("differ on New York Knicks at Boston Celtics", text)
-        self.assertIn("in 60 earlier games with a gap this size the market was closer 0% of the time", text)
+    def test_a_disagreement_comes_first_and_quotes_the_record_of_its_tier(self):
+        text = self.headline(planned(1, p_served=0.9, p_elo=0.9), planned(2, p_served=0.6, p_elo=0.50, market=0.62))
+        self.assertEqual(
+            text,
+            "New York Knicks at Boston Celtics: Elo-only view gives Boston Celtics 50% against a market 62%. "
+            "In 60 earlier games with a gap of 12 points or more, the market was closer 0% of the time",
+        )
+
+    def test_the_headline_fires_at_ten_points_and_not_below(self):
+        for p_elo, fires in ((0.5999, False), (0.60, True), (0.65, True)):
+            text = self.headline(planned(1, p_served=0.55, p_elo=p_elo, market=0.50))
+            self.assertEqual(text.startswith("New York Knicks at Boston Celtics: Elo-only view"), fires, p_elo)
+            self.assertEqual(text == ctx.NO_STRONG_CALLS, not fires, p_elo)
 
     def test_the_widest_of_several_disagreements_is_named(self):
         text = self.headline(
-            planned(1, p_served=0.6, p_elo=0.55, market=0.62, home="DEN", away="UTAH"),
+            planned(1, p_served=0.6, p_elo=0.50, market=0.62, home="DEN", away="UTAH"),
             planned(2, p_served=0.6, p_elo=0.40, market=0.62, home="OKC", away="SA"),
         )
-        self.assertIn("on 2 games, most on San Antonio Spurs at Oklahoma City Thunder", text)
+        self.assertTrue(text.startswith("San Antonio Spurs at Oklahoma City Thunder: Elo-only view gives Oklahoma City Thunder 40%"), text)
+        self.assertIn(", the widest of 2 games with a gap of 10 points or more. In 60 earlier games with a gap of 15 points or more", text)
 
     def test_a_disagreement_with_too_few_earlier_games_says_so(self):
-        few = snapshot(filler(100) + [(1, None, 0.60, 0.50)] * 10)
+        few = snapshot(filler(100) + [(1, None, 0.75, 0.60)] * 10)
         context = ctx.build_decision_context(few, digest(planned(1, p_served=0.6, p_elo=0.5, market=0.62)))
-        self.assertIn("too few earlier games", context.headline)
+        self.assertIn("too few earlier games with a gap of 12 points or more", context.headline)
 
     def test_without_a_disagreement_a_high_confidence_call_carries_its_band_record(self):
         text = self.headline(planned(1, p_served=0.65), planned(2, p_served=0.8, p_elo=0.8, market=0.79))

@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from alttez.reports.brand import BLUE, COPPER, GRAPHITE, ISOTYPE_SVG, IVORY, SITE, TAGLINE, WARNING
-from alttez.reports.nba_decision_context import DecisionContext, group_record
+from alttez.reports.nba_decision_context import ELO_VIEW, HEADLINE_GAP_POINTS, TIER_TITLE, DecisionContext, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
 from alttez.reports.nba_telegram import RESEARCH_NOTE, esc
 from alttez.reports.nba_view import (
@@ -45,6 +45,10 @@ MIN_ROW_PAD = ROW_PADS[-1]
 SUMMARY_TEXT_PX = 30
 SUMMARY_PAD = 32
 SUMMARY_PANEL_GAP = 28
+TIER_BAR_AREA = 150
+TIER_BAR_WIDTH = 64
+TIER_AXIS_FLOOR = 0.5
+TIER_AXIS_CEILING = 0.7
 
 Rgb = tuple[int, int, int]
 
@@ -574,11 +578,13 @@ def _summary_panels(context: DecisionContext) -> tuple[Panel, ...]:
     if not lean:
         lean.append(Item("No games today", "Nothing is scheduled in the window."))
     differ = [
-        Item(f"{r.home_abbreviation} {abs(r.market_gap or 0.0):.1f} pts", r.gap_sentence) for r in context.disagreements[:2]
+        Item(f"{r.home_abbreviation} {abs(r.market_gap or 0.0):.1f} pts", f"{r.gap_sentence} {r.tier_sentence}")
+        for r in context.disagreements[:2]
     ]
     if context.agreement_sentence:
-        differ.append(Item("No gap to weigh", context.agreement_sentence))
-    differ.append(Item("Earlier record", context.disagreement.sentence))
+        differ.append(Item("No wide gap", context.agreement_sentence))
+    if not differ:
+        differ.append(Item("Nothing to compare", "No games are scheduled in the window."))
     ignore: list[Item] = []
     if context.per_game:
         flips = len(context.coin_flips)
@@ -588,7 +594,47 @@ def _summary_panels(context: DecisionContext) -> tuple[Panel, ...]:
         ignore.append(Item(f"{len(context.no_line)} without a line", f"{context.no_line_sentence} {cost}"))
     else:
         ignore.append(Item("Without a line", cost))
-    return (Panel("WHAT TO LEAN ON", tuple(lean)), Panel("WHERE MODEL AND MARKET DIFFER", tuple(differ)), Panel("WHAT TO IGNORE", tuple(ignore)))
+    return (
+        Panel("WHAT TO LEAN ON", tuple(lean)),
+        Panel(f"WHERE THE {ELO_VIEW.upper()} AND MARKET DIFFER", tuple(differ)),
+        Panel("WHAT TO IGNORE", tuple(ignore)),
+    )
+
+
+def _tier_panel(c: Canvas, context: DecisionContext, y: float) -> float:
+    """The gap tiers as a row of bars: how often the market was closer, from 50%, with the games under each bar."""
+    tiers = context.disagreement
+    if not tiers:
+        return y
+    inner = CONTENT - 2 * SUMMARY_PAD
+    title = c.wrap(TIER_TITLE, DISPLAY, 34, inner)
+    note = c.wrap(f"Gap between the {ELO_VIEW} and the market, in points. Games under each bar. Bars start at 50%.", BODY, SUMMARY_TEXT_PX, inner)
+    base = y + SUMMARY_PAD + 42 * len(title) + 8 + 40 * len(note) + 16 + 40 + TIER_BAR_AREA
+    height = base + 76 + SUMMARY_PAD - y
+    c.rrect(MARGIN, y, CONTENT, height, 18, fill=PANEL, outline=FAINT)
+    x = MARGIN + SUMMARY_PAD
+    row = y + SUMMARY_PAD
+    for line in title:
+        row += 42
+        c.text(x, row, line, DISPLAY, 34, INK)
+    row += 8
+    for line in note:
+        row += 40
+        c.text(x, row, line, BODY, SUMMARY_TEXT_PX, DIM)
+    ceiling = max([TIER_AXIS_CEILING, *(t.market_closer_share for t in tiers if t.enough)])
+    slot = inner / len(tiers)
+    for i, tier in enumerate(tiers):
+        mid = x + slot * (i + 0.5)
+        if tier.enough:
+            bar = max(6.0, (tier.market_closer_share - TIER_AXIS_FLOOR) / (ceiling - TIER_AXIS_FLOOR) * TIER_BAR_AREA)
+            c.rrect(mid - TIER_BAR_WIDTH / 2, base - bar, TIER_BAR_WIDTH, bar, 8, fill=COPPER_RGB)
+            c.text(mid, base - bar - 12, f"{round(100 * tier.market_closer_share)}%", STRONG, SUMMARY_TEXT_PX, INK, align="c")
+        else:
+            c.text(mid, base - 12, "too few", BODY, SUMMARY_TEXT_PX, DIM, align="c")
+        c.text(mid, base + 38, f"{tier.gap_points}+", STRONG, SUMMARY_TEXT_PX, INK, align="c")
+        c.text(mid, base + 76, f"{tier.n:,}", BODY, SUMMARY_TEXT_PX, DIM, align="c")
+    c.rect(x, base, inner, 2, LABEL)
+    return y + height + SUMMARY_PANEL_GAP
 
 
 def _panel(c: Canvas, panel: Panel, y: float) -> float:
@@ -639,8 +685,11 @@ def _summary_footer(c: Canvas, view: DigestView, y: float) -> float:
 def _compose_summary(c: Canvas, view: DigestView, context: DecisionContext) -> float:
     y = _header(c, label_px=SUMMARY_TEXT_PX, brand_px=SUMMARY_TEXT_PX)
     y = _summary_hero(c, view, context, y)
-    for panel in _summary_panels(context):
-        y = _panel(c, panel, y)
+    lean, differ, ignore = _summary_panels(context)
+    y = _panel(c, lean, y)
+    y = _panel(c, differ, y)
+    y = _tier_panel(c, context, y)
+    y = _panel(c, ignore, y)
     return _summary_footer(c, view, y)
 
 
@@ -670,15 +719,12 @@ def _decision_caption(view: DigestView, context: DecisionContext) -> list[str]:
             for group in context.strongest_groups
         ]
         parts.append("<b>Lean on:</b> " + esc("; ".join(calls)) + ".")
-    record = context.disagreement
     if context.disagreements:
         gaps = ", ".join(f"{r.home_abbreviation} {abs(r.market_gap or 0.0):.1f} pts" for r in context.disagreements[:3])
-        differ = f"{gaps}; {record.short_sentence}"
-    elif context.agreement_sentence:
-        differ = f"none today; {record.short_sentence}"
+        differ = f"{gaps}; {context.disagreements[0].tier.record_clause}."
     else:
-        differ = record.short_sentence
-    parts.append("<b>Differ:</b> " + esc(differ) + ".")
+        differ = f"none at {HEADLINE_GAP_POINTS} points or more today. {context.tier_sentence or ''}".strip()
+    parts.append("<b>Differ:</b> " + esc(differ))
     ignore = []
     if context.per_game:
         flips = len(context.coin_flips)

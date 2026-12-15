@@ -8,7 +8,8 @@ every earlier game, so each claim shows its game count and any claim resting on 
 Two readings of "the model" meet here, on purpose. A call is placed in a confidence band by the
 probability the digest serves (the blend when a line exists, Elo with Platt scaling when not), and
 judged against the earlier games of that same model. The model-versus-market record is Elo with
-Platt scaling against the market, because the blend already contains the market.
+Platt scaling against the market (the "Elo-only view"), because the blend already contains the market.
+That record is kept per gap tier: the wider the gap, the more often the market was closer.
 """
 
 from __future__ import annotations
@@ -25,12 +26,16 @@ from alttez.explorer.streaks import complete, hit_series, model_probabilities
 from alttez.explorer.tables import wilson_interval
 from alttez.nba.store import ServedModel
 from alttez.reports.nba_digest import DigestInput
-from alttez.reports.nba_view import DISAGREEMENT_POINTS, pct_whole, team_name
+from alttez.reports.nba_view import pct_whole, team_name
 from alttez.snapshot import NBA, Snapshot
 
 BAND_EDGES = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 MIN_BAND_GAMES = 50
-DISAGREEMENT_THRESHOLD = DISAGREEMENT_POINTS / 100
+GAP_TIERS = (3, 5, 8, 10, 12, 15)
+HEADLINE_GAP_POINTS = 10
+GAP_SLACK_POINTS = 1e-9
+TIER_TITLE = "The wider the gap, the more often the market was right"
+ELO_VIEW = "Elo-only view"
 COIN_FLIP_BELOW = 0.55
 HIGH_CONFIDENCE = 0.80
 FLOAT_SLACK = 1e-12
@@ -52,6 +57,10 @@ def favorite_confidence(p_home: float) -> float:
 
 def _whole(value: float) -> str:
     return f"{round(100 * value)}%"
+
+
+def _sentence(clause: str) -> str:
+    return clause[0].upper() + clause[1:]
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,11 +88,15 @@ class ConfidenceBand:
 
 
 @dataclass(frozen=True, slots=True)
-class DisagreementRecord:
-    """Earlier lined games where Elo with Platt scaling and the market differed by ``threshold`` or more."""
+class DisagreementTier:
+    """Earlier lined games where the Elo-only view and the market differed by ``gap_points`` or more.
 
-    threshold: float
+    ``share_of_lined`` is the part of all lined games that reach this gap. The shares and Briers are NaN when ``n`` is 0.
+    """
+
+    gap_points: int
     n: int
+    share_of_lined: float
     market_closer_share: float
     brier_model: float
     brier_market: float
@@ -98,23 +111,32 @@ class DisagreementRecord:
 
     @property
     def points(self) -> str:
-        return f"{100 * self.threshold:.0f} points"
+        return f"{self.gap_points} points"
 
     @property
-    def short_sentence(self) -> str:
+    def record_clause(self) -> str:
         if not self.enough:
-            return f"there are too few earlier games with a gap this size to say who is usually right ({self.n})"
-        return f"in {self.n:,} earlier games with a gap this size the market was closer {_whole(self.market_closer_share)} of the time"
+            return f"there are too few earlier games with a gap of {self.points} or more to say who is usually right ({self.n})"
+        return (
+            f"in {self.n:,} earlier games with a gap of {self.points} or more, "
+            f"the market was closer {_whole(self.market_closer_share)} of the time"
+        )
 
     @property
     def sentence(self) -> str:
         if not self.enough:
-            return f"When the model and the market differed by {self.points} or more, there are too few earlier games to say who was right ({self.n})."
+            return f"When the Elo-only view and the market differed by {self.points} or more, there are too few earlier games to say who was right ({self.n})."
         return (
-            f"When the model and the market differed by {self.points} or more ({self.n:,} earlier games), "
-            f"the market was closer to the result in {_whole(self.market_closer_share)} of them and the model in "
-            f"{_whole(self.model_closer_share)}. Brier score: market {self.brier_market:.4f}, model {self.brier_model:.4f} (lower is better)."
+            f"When the Elo-only view and the market differed by {self.points} or more ({self.n:,} earlier games), "
+            f"the market was closer to the result in {_whole(self.market_closer_share)} of them and the Elo-only view in "
+            f"{_whole(self.model_closer_share)}. Brier score: market {self.brier_market:.4f}, Elo-only view {self.brier_model:.4f} (lower is better)."
         )
+
+
+def tier_at_or_below(tiers: Sequence[DisagreementTier], gap_points: float) -> DisagreementTier | None:
+    """The widest tier whose gap the game reaches, or ``None`` below the narrowest."""
+    reached = [t for t in tiers if abs(gap_points) >= t.gap_points - GAP_SLACK_POINTS]
+    return max(reached, key=lambda t: t.gap_points, default=None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +169,7 @@ class GameReading:
     p_home_elo: float
     p_home_market: float | None
     band: ConfidenceBand
+    tier: DisagreementTier | None
 
     @property
     def away(self) -> str:
@@ -183,8 +206,8 @@ class GameReading:
 
     @property
     def disagrees(self) -> bool:
-        gap = self.market_gap
-        return gap is not None and abs(gap) / 100 >= DISAGREEMENT_THRESHOLD - FLOAT_SLACK
+        """The gap reaches ``HEADLINE_GAP_POINTS``; ``tier`` then holds the record of the widest tier it reaches."""
+        return self.tier is not None
 
     @property
     def call(self) -> str:
@@ -217,15 +240,19 @@ class GameReading:
         if gap is None or self.p_home_market is None:
             return f"{self.away} at {self.home}: no betting line, so the model is alone."
         return (
-            f"{self.away} at {self.home}: the model gives {self.home} {pct_whole(self.p_home_elo)}, "
+            f"{self.away} at {self.home}: {ELO_VIEW} gives {self.home} {pct_whole(self.p_home_elo)}, "
             f"the market {pct_whole(self.p_home_market)} ({abs(gap):.1f} points {'above' if gap > 0 else 'below'})."
         )
+
+    @property
+    def tier_sentence(self) -> str | None:
+        return None if self.tier is None else _sentence(self.tier.record_clause) + "."
 
 
 class HeadlineRule(NamedTuple):
     name: str
     pick: Callable[[Sequence[GameReading]], GameReading | None]
-    say: Callable[[GameReading, Sequence[GameReading], DisagreementRecord], str]
+    say: Callable[[GameReading, Sequence[GameReading]], str]
 
 
 def _widest_disagreement(readings: Sequence[GameReading]) -> GameReading | None:
@@ -236,13 +263,17 @@ def _most_confident(readings: Sequence[GameReading]) -> GameReading | None:
     return max((r for r in readings if r.confidence >= HIGH_CONFIDENCE - FLOAT_SLACK), key=lambda r: r.confidence, default=None)
 
 
-def _say_disagreement(reading: GameReading, readings: Sequence[GameReading], record: DisagreementRecord) -> str:
+def _say_disagreement(reading: GameReading, readings: Sequence[GameReading]) -> str:
+    assert reading.tier is not None and reading.p_home_market is not None
     count = sum(r.disagrees for r in readings)
-    scope = f"on {reading.away} at {reading.home}" if count == 1 else f"on {count} games, most on {reading.away} at {reading.home}"
-    return f"The model and the market differ {scope}; {record.short_sentence}"
+    widest = "" if count == 1 else f", the widest of {count} games with a gap of {HEADLINE_GAP_POINTS} points or more"
+    return (
+        f"{reading.away} at {reading.home}: {ELO_VIEW} gives {reading.home} {pct_whole(reading.p_home_elo)} "
+        f"against a market {pct_whole(reading.p_home_market)}{widest}. {_sentence(reading.tier.record_clause)}"
+    )
 
 
-def _say_confident(reading: GameReading, readings: Sequence[GameReading], record: DisagreementRecord) -> str:
+def _say_confident(reading: GameReading, readings: Sequence[GameReading]) -> str:
     return reading.trust_sentence
 
 
@@ -252,18 +283,18 @@ HEADLINE_RULES = (
 )
 
 
-def choose_headline(readings: Sequence[GameReading], record: DisagreementRecord) -> str:
+def choose_headline(readings: Sequence[GameReading]) -> str:
     for rule in HEADLINE_RULES:
         picked = rule.pick(readings)
         if picked is not None:
-            return rule.say(picked, readings, record)
+            return rule.say(picked, readings)
     return NO_STRONG_CALLS
 
 
 @dataclass(frozen=True, slots=True)
 class DecisionContext:
     bands: tuple[ConfidenceBand, ...]
-    disagreement: DisagreementRecord
+    disagreement: tuple[DisagreementTier, ...]
     no_line_cost: NoLineCost
     per_game: tuple[GameReading, ...]
     headline: str
@@ -308,8 +339,19 @@ class DecisionContext:
             return None
         if len(self.no_line) == len(self.per_game):
             return "No game has a betting line yet, so there is nothing to compare."
-        points = f"{100 * DISAGREEMENT_THRESHOLD:.0f} points"
-        return f"No game today differs from the market by {points} or more, so the model gives no second opinion."
+        return f"No game today has an {ELO_VIEW} {HEADLINE_GAP_POINTS} points or more away from the market, so no call is flagged."
+
+    @property
+    def tier_sentence(self) -> str | None:
+        """The claim of ``TIER_TITLE`` with its first and last tier; ``None`` when a tier is too thin to quote."""
+        tiers = self.disagreement
+        if not tiers or not all(t.enough for t in tiers):
+            return None
+        first, last = tiers[0], tiers[-1]
+        return (
+            f"{TIER_TITLE}: the market was closer in {_whole(first.market_closer_share)} of {first.n:,} earlier games "
+            f"with a gap of {first.points} or more and in {_whole(last.market_closer_share)} of {last.n:,} with {last.points} or more."
+        )
 
     @property
     def coin_flip_sentence(self) -> str | None:
@@ -364,21 +406,27 @@ def _lined(frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return elo[keep], market[keep], frame["home_win"].to_numpy(float)[keep]
 
 
-def disagreement_record(frame: pd.DataFrame, threshold: float = DISAGREEMENT_THRESHOLD) -> DisagreementRecord:
+def disagreement_tiers(frame: pd.DataFrame, gap_tiers: Sequence[int] = GAP_TIERS) -> tuple[DisagreementTier, ...]:
+    """One record per gap tier over the lined games, each counting every game at or above its gap."""
     elo, market, home_win = _lined(frame)
-    far = np.abs(elo - market) >= threshold - FLOAT_SLACK
-    elo, market, home_win = elo[far], market[far], home_win[far]
-    if not len(elo):
-        return DisagreementRecord(threshold, 0, float("nan"), float("nan"), float("nan"))
+    gap_points = 100 * np.abs(elo - market)
     loss_model = brier_binary_per_game(elo, home_win)
     loss_market = brier_binary_per_game(market, home_win)
-    return DisagreementRecord(
-        threshold,
-        len(elo),
-        float((np.abs(market - home_win) < np.abs(elo - home_win)).mean()),
-        float(loss_model.mean()),
-        float(loss_market.mean()),
-    )
+    market_closer = np.abs(market - home_win) < np.abs(elo - home_win)
+    nan = float("nan")
+    tiers = []
+    for points in gap_tiers:
+        far = gap_points >= points - GAP_SLACK_POINTS
+        n = int(far.sum())
+        if not n:
+            tiers.append(DisagreementTier(points, 0, 0.0, nan, nan, nan))
+            continue
+        tiers.append(
+            DisagreementTier(
+                points, n, n / len(elo), float(market_closer[far].mean()), float(loss_model[far].mean()), float(loss_market[far].mean())
+            )
+        )
+    return tuple(tiers)
 
 
 def no_line_cost(frame: pd.DataFrame) -> NoLineCost:
@@ -390,9 +438,11 @@ def no_line_cost(frame: pd.DataFrame) -> NoLineCost:
     )
 
 
-def _reading(planned, bands: dict[str, tuple[ConfidenceBand, ...]]) -> GameReading:
+def _reading(planned, bands: dict[str, tuple[ConfidenceBand, ...]], tiers: Sequence[DisagreementTier]) -> GameReading:
     row = planned.row
     model_id = SERVED_MODEL_IDS[row.served_model]
+    gap = None if row.p_home_market is None else 100 * (row.p_home_elo - row.p_home_market)
+    reached = None if gap is None or abs(gap) < HEADLINE_GAP_POINTS - GAP_SLACK_POINTS else tier_at_or_below(tiers, gap)
     return GameReading(
         game_id=row.game_id,
         away_abbreviation=planned.away_abbreviation,
@@ -402,6 +452,7 @@ def _reading(planned, bands: dict[str, tuple[ConfidenceBand, ...]]) -> GameReadi
         p_home_elo=row.p_home_elo,
         p_home_market=row.p_home_market,
         band=bands[model_id][int(band_index(favorite_confidence(row.p_home_served)))],
+        tier=reached,
     )
 
 
@@ -409,12 +460,12 @@ def build_decision_context(snapshot: Snapshot, digest: DigestInput) -> DecisionC
     frame = snapshot.frames[NBA]
     bands = {model_id: confidence_bands(frame, model_id) for model_id in SERVED_MODEL_IDS.values()}
     predictions = sorted(digest.run.predictions, key=lambda p: (p.row.tipoff_utc, p.row.game_id)) if digest.run else []
-    readings = tuple(_reading(p, bands) for p in predictions)
-    record = disagreement_record(frame)
+    tiers = disagreement_tiers(frame)
+    readings = tuple(_reading(p, bands, tiers) for p in predictions)
     return DecisionContext(
         bands=tuple(band for model_bands in bands.values() for band in model_bands),
-        disagreement=record,
+        disagreement=tiers,
         no_line_cost=no_line_cost(frame),
         per_game=readings,
-        headline=choose_headline(readings, record),
+        headline=choose_headline(readings),
     )
