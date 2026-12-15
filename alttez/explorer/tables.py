@@ -19,7 +19,7 @@ _PERIOD_COLUMN = {SOCCER: "year", NBA: "season"}
 _WILSON_Z = 1.959963984540054
 
 
-def _wilson(n: np.ndarray, freq: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def wilson_interval(n: np.ndarray, freq: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Wilson 95% interval of a proportion; NaN where ``n`` is 0."""
     with np.errstate(invalid="ignore", divide="ignore"):
         z2 = _WILSON_Z**2
@@ -46,7 +46,7 @@ def calibration_table(
     else:
         p, y = probs, rows["home_win"].to_numpy()
     table = reliability_table(p, y.astype(int), n_bins=n_bins)
-    table["freq_low"], table["freq_high"] = _wilson(table["n"].to_numpy(float), table["freq"].to_numpy())
+    table["freq_low"], table["freq_high"] = wilson_interval(table["n"].to_numpy(float), table["freq"].to_numpy())
     return table
 
 

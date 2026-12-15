@@ -143,10 +143,10 @@ def send_message(bot_token: str, chat_id: str, text: str) -> tuple[bool, str | N
     return _send_request(req, method_label="sendMessage")
 
 
-def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+def _build_multipart_body(
+    fields: dict[str, str], file_field: str, filename: str, file_bytes: bytes, mime_type: str
+) -> tuple[bytes, str]:
     boundary = f"----ALTTEZBoundary{datetime.now(timezone.utc).timestamp()}".replace(".", "")
-    file_bytes = file_path.read_bytes()
-    mime_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
     chunks: list[bytes] = []
     for key, value in fields.items():
         chunks.extend(
@@ -160,7 +160,7 @@ def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path:
     chunks.extend(
         [
             f"--{boundary}\r\n".encode("utf-8"),
-            (f'Content-Disposition: form-data; name="{file_field}"; filename="{file_path.name}"\r\n').encode("utf-8"),
+            (f'Content-Disposition: form-data; name="{file_field}"; filename="{filename}"\r\n').encode("utf-8"),
             f"Content-Type: {mime_type}\r\n\r\n".encode("utf-8"),
             file_bytes,
             b"\r\n",
@@ -168,6 +168,11 @@ def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path:
         ]
     )
     return b"".join(chunks), boundary
+
+
+def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+    mime_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    return _build_multipart_body(fields, file_field, file_path.name, file_path.read_bytes(), mime_type)
 
 
 def send_document(bot_token: str, chat_id: str, file_path: Path, caption: str | None = None) -> tuple[bool, str | None]:
@@ -183,3 +188,16 @@ def send_document(bot_token: str, chat_id: str, file_path: Path, caption: str | 
         method="POST",
     )
     return _send_request(req, method_label="sendDocument")
+
+
+def send_photo(bot_token: str, chat_id: str, png_bytes: bytes, caption: str) -> tuple[bool, str | None]:
+    payload, boundary = _build_multipart_body(
+        {"chat_id": chat_id, "caption": caption, "parse_mode": "HTML"}, "photo", "card.png", png_bytes, "image/png"
+    )
+    req = request.Request(
+        _api_url(bot_token, "sendPhoto"),
+        data=payload,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    return _send_request(req, method_label="sendPhoto")
