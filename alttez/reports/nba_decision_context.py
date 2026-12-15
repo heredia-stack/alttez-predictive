@@ -8,7 +8,7 @@ every earlier game, so each claim shows its game count and any claim resting on 
 Two readings of "the model" meet here, on purpose. A call is placed in a confidence band by the
 probability the digest serves (the blend when a line exists, Elo with Platt scaling when not), and
 judged against the earlier games of that same model. The model-versus-market record is Elo with
-Platt scaling against the market (the "Elo-only view"), because the blend already contains the market.
+Platt scaling against the market (the "model alone"), because the blend already contains the market.
 That record is kept per gap tier: the wider the gap, the more often the market was closer.
 """
 
@@ -35,7 +35,7 @@ GAP_TIERS = (3, 5, 8, 10, 12, 15)
 HEADLINE_GAP_POINTS = 10
 GAP_SLACK_POINTS = 1e-9
 TIER_TITLE = "The wider the gap, the more often the market was right"
-ELO_VIEW = "Elo-only view"
+MODEL_ALONE = "model alone"
 COIN_FLIP_BELOW = 0.55
 HIGH_CONFIDENCE = 0.80
 FLOAT_SLACK = 1e-12
@@ -89,7 +89,7 @@ class ConfidenceBand:
 
 @dataclass(frozen=True, slots=True)
 class DisagreementTier:
-    """Earlier lined games where the Elo-only view and the market differed by ``gap_points`` or more.
+    """Earlier lined games where the model alone and the market differed by ``gap_points`` or more.
 
     ``share_of_lined`` is the part of all lined games that reach this gap. The shares and Briers are NaN when ``n`` is 0.
     """
@@ -123,13 +123,19 @@ class DisagreementTier:
         )
 
     @property
+    def headline_clause(self) -> str:
+        if not self.enough:
+            return f"Too few earlier games at gaps this wide to say who was right ({self.n})"
+        return f"At gaps this wide the market was closer in {_whole(self.market_closer_share)} of {self.n:,} games"
+
+    @property
     def sentence(self) -> str:
         if not self.enough:
-            return f"When the Elo-only view and the market differed by {self.points} or more, there are too few earlier games to say who was right ({self.n})."
+            return f"When the {MODEL_ALONE} and the market differed by {self.points} or more, there are too few earlier games to say who was right ({self.n})."
         return (
-            f"When the Elo-only view and the market differed by {self.points} or more ({self.n:,} earlier games), "
-            f"the market was closer to the result in {_whole(self.market_closer_share)} of them and the Elo-only view in "
-            f"{_whole(self.model_closer_share)}. Brier score: market {self.brier_market:.4f}, Elo-only view {self.brier_model:.4f} (lower is better)."
+            f"When the {MODEL_ALONE} and the market differed by {self.points} or more ({self.n:,} earlier games), "
+            f"the market was closer to the result in {_whole(self.market_closer_share)} of them and the {MODEL_ALONE} in "
+            f"{_whole(self.model_closer_share)}. Brier score: market {self.brier_market:.4f}, {MODEL_ALONE} {self.brier_model:.4f} (lower is better)."
         )
 
 
@@ -152,7 +158,7 @@ class NoLineCost:
         if not self.n:
             return "No earlier game has a line to measure the cost of having none."
         return (
-            f"The cost of having no line: on {self.n:,} earlier games that had one, the Elo-only model scored a "
+            f"The cost of having no line: on {self.n:,} earlier games that had one, the {MODEL_ALONE} scored a "
             f"Brier of {self.brier_elo_platt:.4f} against {self.brier_market:.4f} for the market (lower is better)."
         )
 
@@ -235,12 +241,19 @@ class GameReading:
         return f"{self.call}: {self.record_clause}"
 
     @property
+    def headline_record(self) -> str:
+        band = self.band
+        if not band.enough:
+            return f"Too few earlier games to say: only {band.n} where the model gave a side {band.label}"
+        return f"In {band.n:,} earlier games where the model gave a side {band.label}, that side won {_whole(band.hit_rate)}"
+
+    @property
     def gap_sentence(self) -> str:
         gap = self.market_gap
         if gap is None or self.p_home_market is None:
             return f"{self.away} at {self.home}: no betting line, so the model is alone."
         return (
-            f"{self.away} at {self.home}: {ELO_VIEW} gives {self.home} {pct_whole(self.p_home_elo)}, "
+            f"{self.away} at {self.home}: the {MODEL_ALONE} gives {self.home} {pct_whole(self.p_home_elo)}, "
             f"the market {pct_whole(self.p_home_market)} ({abs(gap):.1f} points {'above' if gap > 0 else 'below'})."
         )
 
@@ -265,16 +278,14 @@ def _most_confident(readings: Sequence[GameReading]) -> GameReading | None:
 
 def _say_disagreement(reading: GameReading, readings: Sequence[GameReading]) -> str:
     assert reading.tier is not None and reading.p_home_market is not None
-    count = sum(r.disagrees for r in readings)
-    widest = "" if count == 1 else f", the widest of {count} games with a gap of {HEADLINE_GAP_POINTS} points or more"
     return (
-        f"{reading.away} at {reading.home}: {ELO_VIEW} gives {reading.home} {pct_whole(reading.p_home_elo)} "
-        f"against a market {pct_whole(reading.p_home_market)}{widest}. {_sentence(reading.tier.record_clause)}"
+        f"{reading.home} {pct_whole(reading.p_home_elo)} on the {MODEL_ALONE}, "
+        f"market {pct_whole(reading.p_home_market)}. {reading.tier.headline_clause}"
     )
 
 
 def _say_confident(reading: GameReading, readings: Sequence[GameReading]) -> str:
-    return reading.trust_sentence
+    return f"{reading.call}. {reading.headline_record}"
 
 
 HEADLINE_RULES = (
@@ -339,7 +350,7 @@ class DecisionContext:
             return None
         if len(self.no_line) == len(self.per_game):
             return "No game has a betting line yet, so there is nothing to compare."
-        return f"No game today has an {ELO_VIEW} {HEADLINE_GAP_POINTS} points or more away from the market, so no call is flagged."
+        return f"On no game today does the {MODEL_ALONE} differ from the market by {HEADLINE_GAP_POINTS} points or more, so no call is flagged."
 
     @property
     def tier_sentence(self) -> str | None:

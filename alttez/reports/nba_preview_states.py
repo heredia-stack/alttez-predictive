@@ -2,7 +2,7 @@
 
 ``today`` reproduces the real digest of 2026-12-15. Its scoreboard is made of synthetic graded
 games (``assets/nba_preview_graded.json``) built so the aggregate numbers equal that digest's.
-``gapday`` is the same day with a line on the two games whose Elo-only view is far from the market,
+``gapday`` is the same day with a line on the two games where the model alone is far from the market,
 so the decision layer has a wide gap to flag.
 """
 
@@ -59,7 +59,7 @@ EDGE_GAMES = (
     ("GS", "SAC", "12-16 02:00", 49.3, -0.5, (49.0, 0.5)),
 )
 
-# The two real games of 2026-12-15 whose Elo-only view is far from the market. The site shows them without a line;
+# The two real games of 2026-12-15 where the model alone is far from the market. The site shows them without a line;
 # here they carry one, and the served probability is the market's, as the blend is in the snapshot.
 GAP_GAMES = (
     ("SA", "CLE", "12-16 01:00", 25.1, -9.2, (36.0, 4.0), 36.0),

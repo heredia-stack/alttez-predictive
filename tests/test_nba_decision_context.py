@@ -225,7 +225,7 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(reading.band.model_id, "p_blend")
         self.assertAlmostEqual(reading.market_gap, -15.0)
         self.assertTrue(reading.disagrees)
-        self.assertIn("Elo-only view", reading.gap_sentence)
+        self.assertIn("the model alone gives", reading.gap_sentence)
 
     def test_the_flag_starts_at_ten_points_and_names_the_widest_tier_the_gap_reaches(self):
         cases = {0.5999: None, 0.60: 10, 0.6199: 10, 0.62: 12, 0.6499: 12, 0.65: 15, 0.80: 15}
@@ -256,7 +256,7 @@ class ReadingTests(unittest.TestCase):
 
     def test_a_day_with_games_but_no_wide_gap_says_what_that_means(self):
         context = self.build(planned(1, p_served=0.6, p_elo=0.6, market=0.61), planned(2, p_served=0.6))
-        self.assertIn("Elo-only view 10 points or more away from the market, so no call is flagged", context.agreement_sentence)
+        self.assertIn("does the model alone differ from the market by 10 points or more, so no call is flagged", context.agreement_sentence)
 
     def test_a_day_with_no_games_has_no_game_sentences_but_keeps_the_evidence(self):
         context = ctx.build_decision_context(self.base, digest())
@@ -291,14 +291,13 @@ class HeadlineTests(unittest.TestCase):
         text = self.headline(planned(1, p_served=0.9, p_elo=0.9), planned(2, p_served=0.6, p_elo=0.50, market=0.62))
         self.assertEqual(
             text,
-            "New York Knicks at Boston Celtics: Elo-only view gives Boston Celtics 50% against a market 62%. "
-            "In 60 earlier games with a gap of 12 points or more, the market was closer 0% of the time",
+            "Boston Celtics 50% on the model alone, market 62%. At gaps this wide the market was closer in 0% of 60 games",
         )
 
     def test_the_headline_fires_at_ten_points_and_not_below(self):
         for p_elo, fires in ((0.5999, False), (0.60, True), (0.65, True)):
             text = self.headline(planned(1, p_served=0.55, p_elo=p_elo, market=0.50))
-            self.assertEqual(text.startswith("New York Knicks at Boston Celtics: Elo-only view"), fires, p_elo)
+            self.assertEqual("on the model alone" in text, fires, p_elo)
             self.assertEqual(text == ctx.NO_STRONG_CALLS, not fires, p_elo)
 
     def test_the_widest_of_several_disagreements_is_named(self):
@@ -306,18 +305,20 @@ class HeadlineTests(unittest.TestCase):
             planned(1, p_served=0.6, p_elo=0.50, market=0.62, home="DEN", away="UTAH"),
             planned(2, p_served=0.6, p_elo=0.40, market=0.62, home="OKC", away="SA"),
         )
-        self.assertTrue(text.startswith("San Antonio Spurs at Oklahoma City Thunder: Elo-only view gives Oklahoma City Thunder 40%"), text)
-        self.assertIn(", the widest of 2 games with a gap of 10 points or more. In 60 earlier games with a gap of 15 points or more", text)
+        self.assertEqual(
+            text,
+            "Oklahoma City Thunder 40% on the model alone, market 62%. At gaps this wide the market was closer in 0% of 60 games",
+        )
 
     def test_a_disagreement_with_too_few_earlier_games_says_so(self):
         few = snapshot(filler(100) + [(1, None, 0.75, 0.60)] * 10)
         context = ctx.build_decision_context(few, digest(planned(1, p_served=0.6, p_elo=0.5, market=0.62)))
-        self.assertIn("too few earlier games with a gap of 12 points or more", context.headline)
+        self.assertIn("Too few earlier games at gaps this wide to say who was right (10)", context.headline)
 
     def test_without_a_disagreement_a_high_confidence_call_carries_its_band_record(self):
         text = self.headline(planned(1, p_served=0.65), planned(2, p_served=0.8, p_elo=0.8, market=0.79))
-        self.assertTrue(text.startswith("Boston Celtics 80%: "), text)
-        self.assertIn("earlier games where the model gave a side 80 to 90%", text)
+        self.assertTrue(text.startswith("Boston Celtics 80%. "), text)
+        self.assertIn("where the model gave a side 80 to 90%", text)
 
     def test_the_most_confident_call_is_the_headline_and_79_percent_is_not_high_confidence(self):
         self.assertTrue(self.headline(planned(1, p_served=0.85), planned(2, p_served=0.9)).startswith("Boston Celtics 90%"))

@@ -13,7 +13,7 @@ from functools import lru_cache
 from alttez.reports.brand import ISOTYPE_SVG, SITE, TAGLINE, brand_css
 from alttez.reports.nba_card import ASSETS, BODY, DISPLAY, STRONG
 from alttez.reports.nba_decision_context import (
-    ELO_VIEW,
+    MODEL_ALONE,
     HEADLINE_GAP_POINTS,
     SERVED_MODEL_IDS,
     TIER_TITLE,
@@ -276,7 +276,7 @@ def _chips(reading: GameReading | None) -> str:
     if reading.no_line:
         chips.append('<span class="chip">no line: model alone</span>')
     if reading.disagrees:
-        chips.append(f'<span class="chip warn">{ELO_VIEW} differs from the market</span>')
+        chips.append(f'<span class="chip warn">{MODEL_ALONE.capitalize()} differs from the market</span>')
     shown = f'<div class="chips">{"".join(chips)}</div>' if chips else ""
     tier = f'<p class="record">{_esc(reading.tier_sentence)}</p>' if reading.tier is not None else ""
     return f'{shown}<p class="record">{_esc(reading.trust_sentence)}.</p>{tier}'
@@ -295,7 +295,7 @@ def _game(game: GameView, reading: GameReading | None = None) -> str:
     if game.p_market is not None:
         warn = " warn" if disagrees else ""
         tick = f'<span class="tick{warn}" style="--market:{100 * (1 - game.p_market):.2f}"></span>'
-        who = "model" if reading is None else ELO_VIEW
+        who = "model" if reading is None else MODEL_ALONE
         mid = f'<span class="mid{warn}">market {pct(game.p_market)} &middot; {who} {(gap or 0.0):+.1f} pts</span>'
     label = f"{game.away} {away_pct:.0f}%, {game.home} {home_pct:.0f}%"
     if game.p_market is not None:
@@ -432,7 +432,7 @@ def _decision_tiles(context: DecisionContext) -> str:
         if flagged:
             differ = _tile("Where they differ", f"{len(flagged)} of {len(games)} games", f"widest: {flagged[0].home}, {abs(flagged[0].market_gap or 0.0):.1f} pts")
         else:
-            differ = _tile("Where they differ", "No wide gap", f"no {ELO_VIEW} is {HEADLINE_GAP_POINTS} points or more from the market")
+            differ = _tile("Where they differ", "No wide gap", f"the {MODEL_ALONE} is within {HEADLINE_GAP_POINTS} points of the market on every lined game")
         flips, unlined = len(context.coin_flips), len(context.no_line)
         ignore = _tile("What to ignore", f"{flips} coin flip{'s' if flips != 1 else ''}", f"{unlined} of {len(games)} games have no line")
     else:
@@ -497,7 +497,7 @@ def _tier_bars(tiers: tuple[DisagreementTier, ...]) -> str:
     return (
         f'<figure class="tiers"><figcaption>{_esc(TIER_TITLE)}</figcaption>'
         f'<div class="tcols">{"".join(columns)}</div>'
-        f'<p class="tnote">{_esc(f"Gap between the {ELO_VIEW} and the market, in points; games under each bar; bars start at 50%, an even split.")}</p></figure>'
+        f'<p class="tnote">{_esc(f"Gap between the {MODEL_ALONE} and the market, in points; games under each bar; bars start at 50%, an even split.")}</p></figure>'
     )
 
 
@@ -516,9 +516,9 @@ def _tier_table(tiers: tuple[DisagreementTier, ...], today: dict[int, int]) -> s
             cls = ' class="thin"'
         rows.append(f"<tr{cls}><td>{tier.gap_points} points{mark}</td>{cells}</tr>")
     return (
-        f'<div class="scroll"><table class="bands"><caption>Gap tiers: {ELO_VIEW} against the market, earlier lined games</caption>'
+        f'<div class="scroll"><table class="bands"><caption>Gap tiers: {MODEL_ALONE} against the market, earlier lined games</caption>'
         '<thead><tr><th>Gap at least</th><th>Games</th><th class="opt">Share of lined</th><th>Market closer</th>'
-        f"<th>Brier market</th><th>Brier {ELO_VIEW}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+        f"<th>Brier market</th><th>Brier {MODEL_ALONE}</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
     )
 
 
@@ -526,7 +526,7 @@ def _disagreement_section(context: DecisionContext) -> str:
     today = "".join(
         f'<section class="callout"><div class="label">{_esc(r.away)} at {_esc(r.home)}</div>'
         f'<div class="head"><span class="team">{_esc(r.home)}</span><span class="gap warn">{abs(r.market_gap or 0.0):.1f} pts</span></div>'
-        f'<div class="compare wide"><span class="name">{ELO_VIEW}</span><span class="meter"><span style="width:{100 * r.p_home_elo:.1f}%"></span></span>'
+        f'<div class="compare wide"><span class="name">{MODEL_ALONE.capitalize()}</span><span class="meter"><span style="width:{100 * r.p_home_elo:.1f}%"></span></span>'
         f'<span class="value">{pct(r.p_home_elo)}</span></div>'
         f'<div class="compare wide"><span class="name">Market</span><span class="meter market"><span style="width:{100 * (r.p_home_market or 0):.1f}%"></span></span>'
         f'<span class="value">{pct(r.p_home_market or 0.0)}</span></div>'
@@ -538,7 +538,7 @@ def _disagreement_section(context: DecisionContext) -> str:
     for r in context.disagreements:
         today_tiers[r.tier.gap_points] = today_tiers.get(r.tier.gap_points, 0) + 1
     return (
-        f'<h2 class="section">Where the {ELO_VIEW} and the market differ '
+        f'<h2 class="section">Where the {MODEL_ALONE} and the market differ '
         f"<small>flagged at {HEADLINE_GAP_POINTS} points or more</small></h2>"
         f'{today}{f"<p class=\"note\">{_esc(note)}</p>" if note else ""}'
         f"{_tier_bars(context.disagreement)}{_tier_table(context.disagreement, today_tiers)}"

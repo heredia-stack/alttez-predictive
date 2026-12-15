@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 
-from alttez.reports.nba_decision_context import ELO_VIEW, DecisionContext, GameReading, group_record
+from alttez.reports.nba_decision_context import MODEL_ALONE, DecisionContext, GameReading, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
 from alttez.reports.nba_view import (
     ACCURACY_EXPLAINER,
@@ -129,7 +129,7 @@ def _differ(context: DecisionContext) -> Section:
         lines.append(esc(context.agreement_sentence))
     if context.tier_sentence:
         lines.append(esc(context.tier_sentence))
-    return Section(f"Where the {ELO_VIEW} and the market differ", tuple(lines))
+    return Section(f"Where the {MODEL_ALONE} and the market differ", tuple(lines))
 
 
 def _ignore(context: DecisionContext) -> Section:

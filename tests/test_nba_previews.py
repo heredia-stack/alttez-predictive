@@ -243,7 +243,7 @@ class DecisionPreviewTests(unittest.TestCase):
                 check_markup(self, message, TELEGRAM_TAGS)
                 self.assertFalse(re.search(DASH_OR_EMOJI, message), name)
             text = "\n".join(messages)
-            for heading in ("Where the Elo-only view and the market differ", "What to ignore"):
+            for heading in ("Where the model alone and the market differ", "What to ignore"):
                 self.assertIn(heading, text, name)
             self.assertIn(context.headline, text, name)
             self.assertEqual("What to lean on" in text, bool(context.per_game), name)
@@ -268,12 +268,10 @@ class DecisionPreviewTests(unittest.TestCase):
         today = with_context(STATES["today"]())[1]
         gapday = with_context(STATES["gapday"]())[1]
         self.assertEqual(today.disagreements, ())
-        self.assertNotIn("Elo-only view", today.headline)
+        self.assertNotIn("model alone", today.headline)
         self.assertEqual(
             gapday.headline,
-            "Denver Nuggets at Portland Trail Blazers: Elo-only view gives Portland Trail Blazers 60% against a market 45%, "
-            "the widest of 2 games with a gap of 10 points or more. In 1,561 earlier games with a gap of 12 points or more, "
-            "the market was closer 65% of the time",
+            "Portland Trail Blazers 60% on the model alone, market 45%. At gaps this wide the market was closer in 65% of 1,561 games",
         )
         self.assertEqual([r.tier.gap_points for r in gapday.disagreements], [12, 10])
         self.assertEqual(len(gapday.per_game), 11)
@@ -287,7 +285,7 @@ class DecisionPreviewTests(unittest.TestCase):
         report = nba_report.render_nba_report_html(digest, context)
         check_markup(self, report)
         self.assertEqual(report.count('class="game flag"'), 2)
-        self.assertEqual(report.count("Elo-only view differs from the market"), 2)
+        self.assertEqual(report.count("Model alone differs from the market"), 2)
         caption = nba_card.nba_card_caption(digest, context)
         self.assertIn("POR 14.9 pts, CLE 10.9 pts", caption)
         self.assertIn("with a gap of 12 points or more", caption)
@@ -366,6 +364,24 @@ class DecisionPreviewTests(unittest.TestCase):
         self.assertFalse([t for t in drawn if "UTC" in t], "the slate belongs in the report")
         plain = Image.open(io.BytesIO(nba_card.render_nba_card(digest)))
         self.assertLess(image.height, plain.height)
+
+    def test_the_headline_takes_at_most_three_lines_on_every_state(self):
+        baselines: list[float] = []
+        real_text = nba_card.Canvas.text
+
+        def spy(canvas, x, y, text, font, size, fill, **kwargs):
+            if size == nba_card.HEADLINE_PX:
+                baselines.append(y)
+            return real_text(canvas, x, y, text, font, size, fill, **kwargs)
+
+        for name, build in STATES.items():
+            digest, context = with_context(build())
+            baselines.clear()
+            with mock.patch.object(nba_card.Canvas, "text", spy):
+                nba_card.render_nba_card(digest, context)
+            block = baselines[-1] - baselines[0] + nba_card.HEADLINE_LEADING
+            self.assertTrue(baselines, name)
+            self.assertLessEqual(block, 3 * nba_card.HEADLINE_LEADING, f"{name}: {context.headline}")
 
     def test_summary_card_renders_every_state_and_a_crowded_day(self):
         for digest in [build() for build in STATES.values()] + [digest_with(many_games(60))]:

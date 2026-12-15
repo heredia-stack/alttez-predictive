@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from alttez.reports.brand import BLUE, COPPER, GRAPHITE, ISOTYPE_SVG, IVORY, SITE, TAGLINE, WARNING
-from alttez.reports.nba_decision_context import ELO_VIEW, HEADLINE_GAP_POINTS, TIER_TITLE, DecisionContext, group_record
+from alttez.reports.nba_decision_context import HEADLINE_GAP_POINTS, MODEL_ALONE, TIER_TITLE, DecisionContext, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
 from alttez.reports.nba_telegram import RESEARCH_NOTE, esc
 from alttez.reports.nba_view import (
@@ -43,6 +43,8 @@ CONTENT = CARD_WIDTH - 2 * MARGIN
 ROW_PADS = (26, 22, 18, 14, 10)
 MIN_ROW_PAD = ROW_PADS[-1]
 SUMMARY_TEXT_PX = 30
+HEADLINE_PX = 42
+HEADLINE_LEADING = 56
 SUMMARY_PAD = 32
 SUMMARY_PANEL_GAP = 28
 TIER_BAR_AREA = 150
@@ -596,7 +598,7 @@ def _summary_panels(context: DecisionContext) -> tuple[Panel, ...]:
         ignore.append(Item("Without a line", cost))
     return (
         Panel("WHAT TO LEAN ON", tuple(lean)),
-        Panel(f"WHERE THE {ELO_VIEW.upper()} AND MARKET DIFFER", tuple(differ)),
+        Panel(f"WHERE THE {MODEL_ALONE.upper()} AND MARKET DIFFER", tuple(differ)),
         Panel("WHAT TO IGNORE", tuple(ignore)),
     )
 
@@ -608,7 +610,7 @@ def _tier_panel(c: Canvas, context: DecisionContext, y: float) -> float:
         return y
     inner = CONTENT - 2 * SUMMARY_PAD
     title = c.wrap(TIER_TITLE, DISPLAY, 34, inner)
-    note = c.wrap(f"Gap between the {ELO_VIEW} and the market, in points. Games under each bar. Bars start at 50%.", BODY, SUMMARY_TEXT_PX, inner)
+    note = c.wrap(f"Gap between the {MODEL_ALONE} and the market, in points. Games under each bar. Bars start at 50%.", BODY, SUMMARY_TEXT_PX, inner)
     base = y + SUMMARY_PAD + 42 * len(title) + 8 + 40 * len(note) + 16 + 40 + TIER_BAR_AREA
     height = base + 76 + SUMMARY_PAD - y
     c.rrect(MARGIN, y, CONTENT, height, 18, fill=PANEL, outline=FAINT)
@@ -662,9 +664,9 @@ def _summary_hero(c: Canvas, view: DigestView, context: DecisionContext, y: floa
     y += 60
     c.text(MARGIN, y, long_date(view.today).upper(), STRONG, SUMMARY_TEXT_PX, COPPER_RGB, tracking=2.4)
     y += 22
-    for line in c.wrap(context.headline, DISPLAY, 42, CONTENT):
-        y += 56
-        c.text(MARGIN, y, line, DISPLAY, 42, INK)
+    for line in c.wrap(context.headline, DISPLAY, HEADLINE_PX, CONTENT):
+        y += HEADLINE_LEADING
+        c.text(MARGIN, y, line, DISPLAY, HEADLINE_PX, INK)
     for line in c.wrap(view.coverage_sentence, BODY, SUMMARY_TEXT_PX, CONTENT):
         y += 44
         c.text(MARGIN, y, line, BODY, SUMMARY_TEXT_PX, DIM)
