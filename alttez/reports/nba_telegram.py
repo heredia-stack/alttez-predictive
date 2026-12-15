@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 from dataclasses import dataclass
 
-from alttez.reports.nba_decision_context import DecisionContext, GameReading, group_record
+from alttez.reports.nba_decision_context import ELO_VIEW, DecisionContext, GameReading, group_record
 from alttez.reports.nba_digest import MIN_GAMES_FOR_INTERVAL, DigestInput
 from alttez.reports.nba_view import (
     ACCURACY_EXPLAINER,
@@ -84,7 +84,8 @@ class Section:
 def _tags(reading: GameReading | None) -> str:
     if reading is None:
         return ""
-    tags = [name for name, on in (("coin flip", reading.coin_flip), ("no line", reading.no_line)) if on]
+    flags = (("coin flip", reading.coin_flip), ("no line", reading.no_line), ("wide gap", reading.disagrees))
+    tags = [name for name, on in flags if on]
     return f" <i>({', '.join(tags)})</i>" if tags else ""
 
 
@@ -123,11 +124,12 @@ def _lean_on(context: DecisionContext) -> Section | None:
 
 
 def _differ(context: DecisionContext) -> Section:
-    lines = [bold(r.gap_sentence) for r in context.disagreements[:MAX_CALLS]]
+    lines = [f"{bold(r.gap_sentence)} {esc(r.tier_sentence)}" for r in context.disagreements[:MAX_CALLS]]
     if context.agreement_sentence:
         lines.append(esc(context.agreement_sentence))
-    lines.append(esc(context.disagreement.sentence))
-    return Section("Where the model and the market differ", tuple(lines))
+    if context.tier_sentence:
+        lines.append(esc(context.tier_sentence))
+    return Section(f"Where the {ELO_VIEW} and the market differ", tuple(lines))
 
 
 def _ignore(context: DecisionContext) -> Section:

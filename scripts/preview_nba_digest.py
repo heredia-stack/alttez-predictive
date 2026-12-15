@@ -1,6 +1,6 @@
 """Write the three NBA digest previews for one fixture state. Nothing is sent anywhere.
 
-    python scripts/preview_nba_digest.py --state {today,empty,edge} --out DIR [--snapshot DIR]
+    python scripts/preview_nba_digest.py --state {today,empty,edge,gapday} --out DIR [--snapshot DIR]
 
 With ``--snapshot`` (default ``data/snapshot``) every preview carries the decision layer: how far to
 trust each call, from the walk-forward snapshot. ``--no-decisions`` writes the plain P9 previews.

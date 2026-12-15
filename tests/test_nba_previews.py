@@ -243,7 +243,7 @@ class DecisionPreviewTests(unittest.TestCase):
                 check_markup(self, message, TELEGRAM_TAGS)
                 self.assertFalse(re.search(DASH_OR_EMOJI, message), name)
             text = "\n".join(messages)
-            for heading in ("Where the model and the market differ", "What to ignore"):
+            for heading in ("Where the Elo-only view and the market differ", "What to ignore"):
                 self.assertIn(heading, text, name)
             self.assertIn(context.headline, text, name)
             self.assertEqual("What to lean on" in text, bool(context.per_game), name)
@@ -256,11 +256,41 @@ class DecisionPreviewTests(unittest.TestCase):
         self.assertEqual(sum("no line" in t for t in tags), 15)
         self.assertIn("3 of 18 games are close to a coin flip", text)
 
-    def test_an_edge_day_names_the_disagreement_and_its_record(self):
+    def test_a_gap_under_ten_points_is_not_flagged_and_the_tier_claim_is_still_made(self):
         digest, context = with_context(STATES["edge"]())
         text = "\n".join(nba_telegram.build_nba_telegram_messages(digest, context))
-        self.assertIn("5.8 points below", text)
-        self.assertIn(f"{context.disagreement.n:,} earlier games", text)
+        self.assertEqual(context.disagreements, ())
+        self.assertNotIn("wide gap", text)
+        self.assertIn("no call is flagged", text)
+        self.assertIn("The wider the gap, the more often the market was right", text)
+
+    def test_the_headline_fires_on_gapday_and_not_on_today(self):
+        today = with_context(STATES["today"]())[1]
+        gapday = with_context(STATES["gapday"]())[1]
+        self.assertEqual(today.disagreements, ())
+        self.assertNotIn("Elo-only view", today.headline)
+        self.assertEqual(
+            gapday.headline,
+            "Denver Nuggets at Portland Trail Blazers: Elo-only view gives Portland Trail Blazers 60% against a market 45%, "
+            "the widest of 2 games with a gap of 10 points or more. In 1,561 earlier games with a gap of 12 points or more, "
+            "the market was closer 65% of the time",
+        )
+        self.assertEqual([r.tier.gap_points for r in gapday.disagreements], [12, 10])
+        self.assertEqual(len(gapday.per_game), 11)
+        self.assertEqual(len(gapday.no_line), 6)
+
+    def test_gapday_flags_both_games_in_every_format_with_their_tier_record(self):
+        digest, context = with_context(STATES["gapday"]())
+        text = "\n".join(nba_telegram.build_nba_telegram_messages(digest, context))
+        self.assertEqual(text.count("wide gap"), 2)
+        self.assertIn("In 2,154 earlier games with a gap of 10 points or more, the market was closer 64% of the time.", text)
+        report = nba_report.render_nba_report_html(digest, context)
+        check_markup(self, report)
+        self.assertEqual(report.count('class="game flag"'), 2)
+        self.assertEqual(report.count("Elo-only view differs from the market"), 2)
+        caption = nba_card.nba_card_caption(digest, context)
+        self.assertIn("POR 14.9 pts, CLE 10.9 pts", caption)
+        self.assertIn("with a gap of 12 points or more", caption)
 
     def test_team_names_stay_escaped_with_a_context(self):
         digest, context = with_context(digest_with([("A&B", "<i>X", "12-15 02:00", 60.0, 1.0, (55.0, -1.0))]))
@@ -290,9 +320,12 @@ class DecisionPreviewTests(unittest.TestCase):
         report = nba_report.render_nba_report_html(digest, context)
         check_markup(self, report)
         self.assertNotIn("http", report)
-        self.assertEqual(report.count('<table class="bands">'), 2)
+        self.assertEqual(report.count('<table class="bands">'), 3, "two band tables and the gap tier table")
         self.assertEqual(len(re.findall(r"<tr[^>]*><td>80 to 90%", report)), 2)
-        self.assertIn(f"{context.disagreement.n:,} earlier games", report)
+        self.assertEqual(len(re.findall(r"<tr[^>]*><td>\d+ points", report)), len(context.disagreement))
+        self.assertEqual(report.count('<span class="tbar"'), len(context.disagreement))
+        self.assertIn("The wider the gap, the more often the market was right", report)
+        self.assertIn(f"{context.disagreement[0].n:,}", report)
         self.assertEqual(report.count('class="game flag"'), len(context.disagreements))
         self.assertEqual(report.count("coin flip: no edge"), len(context.coin_flips))
         self.assertEqual(report.count("no line: model alone"), len(context.no_line))

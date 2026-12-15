@@ -2,6 +2,8 @@
 
 ``today`` reproduces the real digest of 2026-12-15. Its scoreboard is made of synthetic graded
 games (``assets/nba_preview_graded.json``) built so the aggregate numbers equal that digest's.
+``gapday`` is the same day with a line on the two games whose Elo-only view is far from the market,
+so the decision layer has a wide gap to flag.
 """
 
 from __future__ import annotations
@@ -57,6 +59,14 @@ EDGE_GAMES = (
     ("GS", "SAC", "12-16 02:00", 49.3, -0.5, (49.0, 0.5)),
 )
 
+# The two real games of 2026-12-15 whose Elo-only view is far from the market. The site shows them without a line;
+# here they carry one, and the served probability is the market's, as the blend is in the snapshot.
+GAP_GAMES = (
+    ("SA", "CLE", "12-16 01:00", 25.1, -9.2, (36.0, 4.0), 36.0),
+    ("DEN", "POR", "12-16 04:00", 60.2, 2.8, (45.3, 1.5), 45.3),
+)
+GAPDAY_GAMES = (*TODAY_GAMES[:3], *GAP_GAMES, *(TODAY_GAMES[i] for i in (5, 6, 7, 8, 9, 15)))
+
 
 def _tipoff(stamp: str, year: int = 2026) -> datetime:
     month_day, clock = stamp.split()
@@ -66,7 +76,7 @@ def _tipoff(stamp: str, year: int = 2026) -> datetime:
 
 
 def _prediction(game_id: int, spec: tuple, created_at: datetime) -> predict.PlannedPrediction:
-    away, home, stamp, p_home, margin, market = spec
+    away, home, stamp, p_home, margin, market, *served = spec
     tipoff = _tipoff(stamp)
     row = NbaPredictionRow(
         game_id=game_id,
@@ -78,7 +88,7 @@ def _prediction(game_id: int, spec: tuple, created_at: datetime) -> predict.Plan
         served_model=ServedModel.BLEND if market else ServedModel.ELO_PLATT,
         p_home_elo=p_home / 100,
         p_home_market=market[0] / 100 if market else None,
-        p_home_served=p_home / 100,
+        p_home_served=served[0] / 100 if served else p_home / 100,
         expected_margin=margin,
         market_spread=0.0 - market[1] if market else None,
         market_total=221.5 if market else None,
@@ -173,4 +183,11 @@ def edge_digest() -> DigestInput:
     )
 
 
-STATES = {"today": today_digest, "empty": empty_digest, "edge": edge_digest}
+def gapday_digest() -> DigestInput:
+    base = today_digest()
+    created = datetime(2026, 12, 14, 18, 0, tzinfo=UTC)
+    run = replace(base.run, predictions=tuple(_prediction(3000 + i, spec, created) for i, spec in enumerate(GAPDAY_GAMES)))
+    return replace(base, run=run)
+
+
+STATES = {"today": today_digest, "empty": empty_digest, "edge": edge_digest, "gapday": gapday_digest}
