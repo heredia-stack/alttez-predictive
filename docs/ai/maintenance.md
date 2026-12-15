@@ -5,10 +5,10 @@
 | Cambio | Documentos a revisar |
 | --- | --- |
 | Nuevo modulo o limite | `architecture.md`, `docs/architecture.md`, `README.md` |
-| Nuevo comando o CI | `workflows.md`, `CLAUDE.md` |
+| Nuevo comando o CI | `workflows.md`, `agent-instructions.md` |
 | Nueva variable | `.env.example`, `configuration.md`, workflow |
 | Feature, modelo o payload | `data-and-models.md`, `architecture.md` |
-| Nueva regla obligatoria | `CLAUDE.md` |
+| Nueva regla obligatoria | `agent-instructions.md` |
 
 ## Regla de actualizacion
 
