@@ -3,19 +3,27 @@ import re
 import unittest
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
 from alttez.nba import predict
 from alttez.nba.store import ServedModel
 from alttez.reports import nba_card, nba_preview_states, nba_report, nba_telegram
+from alttez.reports.nba_decision_context import build_decision_context
 from alttez.reports.nba_preview_states import STATES
 from alttez.reports.telegram_delivery import TELEGRAM_MESSAGE_LIMIT
+from alttez.snapshot import read_snapshot
+from tests.test_nba_decision_context import filler
+from tests.test_nba_decision_context import snapshot as small_snapshot
 from tests.test_nba_store import make_row
 
 TELEGRAM_TAGS = {"b", "i", "u", "s", "code", "pre", "a", "blockquote"}
 VOID_TAGS = {"meta", "link", "br", "hr", "img", "input"}
 CREATED = datetime(2026, 12, 14, 18, 0, tzinfo=UTC)
+SNAPSHOT = read_snapshot(Path(__file__).resolve().parents[1] / "data" / "snapshot")
+DASH_OR_EMOJI = "[\u2014\u2013\U0001F000-\U0001FFFF\u2600-\u27BF]"
 
 
 class _Balance(HTMLParser):
@@ -219,6 +227,124 @@ class ReportTests(unittest.TestCase):
             self.assertLessEqual(len(message), 600, name)
             self.assertIn(nba_report.nba_report_filename(digest), message)
             check_markup(self, message, TELEGRAM_TAGS)
+
+
+def with_context(digest):
+    return digest, build_decision_context(SNAPSHOT, digest)
+
+
+class DecisionPreviewTests(unittest.TestCase):
+    def test_every_state_message_stays_within_limits_and_names_the_three_decisions(self):
+        for name, build in STATES.items():
+            digest, context = with_context(build())
+            messages = nba_telegram.build_nba_telegram_messages(digest, context)
+            for message in messages:
+                self.assertLessEqual(len(message), TELEGRAM_MESSAGE_LIMIT, name)
+                check_markup(self, message, TELEGRAM_TAGS)
+                self.assertFalse(re.search(DASH_OR_EMOJI, message), name)
+            text = "\n".join(messages)
+            for heading in ("Where the model and the market differ", "What to ignore"):
+                self.assertIn(heading, text, name)
+            self.assertIn(context.headline, text, name)
+            self.assertEqual("What to lean on" in text, bool(context.per_game), name)
+
+    def test_today_marks_coin_flips_and_unlined_games_in_the_slate(self):
+        digest, context = with_context(STATES["today"]())
+        text = "\n".join(nba_telegram.build_nba_telegram_messages(digest, context))
+        tags = re.findall(r"<i>\((.*?)\)</i>", text.split("<b>All games</b>")[1])
+        self.assertEqual(sum("coin flip" in t for t in tags), 3)
+        self.assertEqual(sum("no line" in t for t in tags), 15)
+        self.assertIn("3 of 18 games are close to a coin flip", text)
+
+    def test_an_edge_day_names_the_disagreement_and_its_record(self):
+        digest, context = with_context(STATES["edge"]())
+        text = "\n".join(nba_telegram.build_nba_telegram_messages(digest, context))
+        self.assertIn("5.8 points below", text)
+        self.assertIn(f"{context.disagreement.n:,} earlier games", text)
+
+    def test_team_names_stay_escaped_with_a_context(self):
+        digest, context = with_context(digest_with([("A&B", "<i>X", "12-15 02:00", 60.0, 1.0, (55.0, -1.0))]))
+        for message in nba_telegram.build_nba_telegram_messages(digest, context):
+            check_markup(self, message, TELEGRAM_TAGS)
+        self.assertNotIn("<i>X", "\n".join(nba_telegram.build_nba_telegram_messages(digest, context)))
+        report = nba_report.render_nba_report_html(digest, context)
+        check_markup(self, report)
+        self.assertNotIn("<i>X", report)
+
+    def test_caption_and_short_message_fit_for_every_state_and_a_crowded_day(self):
+        digests = [build() for build in STATES.values()] + [digest_with(many_games(60))]
+        for digest in digests:
+            context = build_decision_context(SNAPSHOT, digest)
+            caption = nba_card.nba_card_caption(digest, context)
+            self.assertLessEqual(len(caption), 1024)
+            check_markup(self, caption, TELEGRAM_TAGS)
+            message = nba_report.build_nba_report_message(digest, context)
+            self.assertLessEqual(len(message), 600)
+            self.assertIn(nba_report.nba_report_filename(digest), message)
+            check_markup(self, message, TELEGRAM_TAGS)
+            for text in (caption, message):
+                self.assertFalse(re.search(DASH_OR_EMOJI, text))
+
+    def test_report_has_the_band_tables_the_record_and_a_flag_per_disagreement(self):
+        digest, context = with_context(STATES["edge"]())
+        report = nba_report.render_nba_report_html(digest, context)
+        check_markup(self, report)
+        self.assertNotIn("http", report)
+        self.assertEqual(report.count('<table class="bands">'), 2)
+        self.assertEqual(len(re.findall(r"<tr[^>]*><td>80 to 90%", report)), 2)
+        self.assertIn(f"{context.disagreement.n:,} earlier games", report)
+        self.assertEqual(report.count('class="game flag"'), len(context.disagreements))
+        self.assertEqual(report.count("coin flip: no edge"), len(context.coin_flips))
+        self.assertEqual(report.count("no line: model alone"), len(context.no_line))
+        self.assertIn("Statistical research", report)
+
+    def test_report_marks_bands_too_thin_to_read(self):
+        digest = digest_with([("BOS", "NY", "12-15 02:00", 95.0, 1.0, None)])
+        context = build_decision_context(small_snapshot(filler(60, p=0.65)), digest)
+        report = nba_report.render_nba_report_html(digest, context)
+        self.assertRegex(report, r'<tr class="thin"><td>90 to 100%<small>1 today</small></td><td>0</td><td colspan="2">too few games to say</td>')
+        self.assertIn("too few games to say how often that side wins", report)
+
+    def test_empty_day_report_keeps_the_evidence_without_a_slate(self):
+        digest, context = with_context(STATES["empty"]())
+        report = nba_report.render_nba_report_html(digest, context)
+        check_markup(self, report)
+        self.assertNotIn("The slate", report)
+        self.assertIn("How far to trust a call", report)
+        self.assertIn("No strong calls today", report)
+
+    def test_summary_card_is_short_readable_and_leaves_the_slate_to_the_report(self):
+        sizes: list[float] = []
+        drawn: list[str] = []
+        real_text = nba_card.Canvas.text
+
+        def spy(canvas, x, y, text, font, size, fill, **kwargs):
+            sizes.append(size)
+            drawn.append(text)
+            return real_text(canvas, x, y, text, font, size, fill, **kwargs)
+
+        digest, context = with_context(STATES["today"]())
+        with mock.patch.object(nba_card.Canvas, "text", spy):
+            png = nba_card.render_nba_card(digest, context)
+        image = Image.open(io.BytesIO(png))
+        self.assertEqual(image.width, 1080)
+        self.assertLessEqual(image.height, 3000)
+        self.assertGreaterEqual(min(sizes), 30, "11 px at 400 px wide needs 30 px on a 1080 px card")
+        self.assertFalse([t for t in drawn if "UTC" in t], "the slate belongs in the report")
+        plain = Image.open(io.BytesIO(nba_card.render_nba_card(digest)))
+        self.assertLess(image.height, plain.height)
+
+    def test_summary_card_renders_every_state_and_a_crowded_day(self):
+        for digest in [build() for build in STATES.values()] + [digest_with(many_games(60))]:
+            image = Image.open(io.BytesIO(nba_card.render_nba_card(digest, build_decision_context(SNAPSHOT, digest))))
+            self.assertEqual(image.width, 1080)
+            self.assertLessEqual(image.height, 4000)
+
+    def test_without_a_context_every_preview_is_the_plain_one(self):
+        digest = STATES["edge"]()
+        self.assertEqual(nba_telegram.build_nba_telegram_messages(digest, None), nba_telegram.build_nba_telegram_messages(digest))
+        self.assertEqual(nba_report.render_nba_report_html(digest, None), nba_report.render_nba_report_html(digest))
+        self.assertEqual(nba_card.nba_card_caption(digest, None), nba_card.nba_card_caption(digest))
 
 
 if __name__ == "__main__":
