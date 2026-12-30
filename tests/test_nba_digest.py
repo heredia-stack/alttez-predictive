@@ -11,7 +11,7 @@ from tests.test_nba_store import TIPOFF, make_row
 
 
 def planned(game_id, row):
-    return predict.PlannedPrediction(row, "TOR", "NY")
+    return predict.PlannedPrediction(row, "TOR", "NY", 2027)
 
 
 def graded(game_id, p_served, market, home_win):
