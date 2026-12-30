@@ -69,15 +69,26 @@ compartidos.
 .\scripts\run_daily_process.ps1 -ApplyMigrations -WriteSmoke -Date AAAA-MM-DD
 ```
 
-GitHub lo ejecuta a las 02:00 UTC y permite despacho manual. Puede consultar red,
+GitHub tiene tres horarios; `-Pipeline` elige que parte corre:
+
+| UTC | Bogota | `-Pipeline` | Hace |
+| --- | --- | --- | --- |
+| 02:00 | 9:00 p. m. | `soccer` | Proceso de futbol |
+| 13:17 | 8:17 a. m. | `nba-grade` | Califica partidos NBA, sin enviar mensaje |
+| 21:17 | 4:17 p. m. | `nba` | Califica, predice y envia el mensaje NBA |
+
+El despacho manual y el valor por defecto son `all`. Puede consultar red,
 escribir en Supabase, entrenar, generar artefactos, entregar briefs y alertar. Leer
 el PowerShell y `.github/workflows/daily_process.yml` antes de cambiar su orden.
+
+Si el job falla o se cancela, el job `notify-failure` envia un aviso por Telegram
+(`scripts/notify_run_failure.py`; con `--dry-run` solo imprime el texto).
 
 Cuando no hay agenda internacional, el proceso conserva el backfill de resultados y
 el cierre de torneos, y luego termina correctamente como `idle/no_schedule`. En ese
 caso no ejecuta calibracion, brief diario ni ciclo challenger, y no envia una
-alerta critica. La etapa NBA (`scripts/nba_daily.py`, no fatal) corre tambien en
-ese camino.
+alerta critica. La etapa NBA (`scripts/nba_daily.py`) corre tambien en ese camino.
+Un fallo NBA no detiene las demas etapas, pero el script termina con codigo 1.
 
 ## Modelos
 
