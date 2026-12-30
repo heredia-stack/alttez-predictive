@@ -2,7 +2,7 @@
 del Mundial 2026, derivados del historico internacional (martj42/international_results).
 
 Estos sembrados son el segundo eslabon de la cadena de contingencia de arranque en frio
-descrita en CLAUDE.md (Data del Mundial Actual -> Semillas Historicas -> Neutro 1.0).
+descrita en docs/ai/agent-instructions.md (Data del Mundial Actual -> Semillas Historicas -> Neutro 1.0).
 Solo se consultan cuando un equipo no tiene metricas del torneo actual, por lo que
 representan una fuerza historica estable, no una estimacion de forma reciente.
 

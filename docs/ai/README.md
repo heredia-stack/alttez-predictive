@@ -1,12 +1,14 @@
 # Contexto del proyecto para IA
 
+Instrucciones para agentes: [`agent-instructions.md`](agent-instructions.md).
+
 Esta carpeta es la fuente central de contexto para asistentes de IA, sin depender
 de Claude, Codex, Copilot u otro proveedor. Su objetivo es permitir cambios seguros
 sin tener que reconstruir la arquitectura en cada sesion.
 
 ## Lectura recomendada
 
-1. [`../../CLAUDE.md`](../../CLAUDE.md): reglas operativas y contexto del proyecto.
+1. [`agent-instructions.md`](agent-instructions.md): reglas operativas y contexto del proyecto.
 2. [`architecture.md`](architecture.md): componentes, dependencias y flujo de datos.
 3. [`workflows.md`](workflows.md): instalacion, pruebas y procesos operativos.
 4. [`data-and-models.md`](data-and-models.md): datos, inferencia, evaluacion y
