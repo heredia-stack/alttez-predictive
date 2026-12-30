@@ -32,6 +32,11 @@ Al agregar una variable:
 La tabla agrupa variables; no reemplaza `.env.example` ni una busqueda de
 `os.getenv` en codigo.
 
+El aviso de corrida fallida (`scripts/notify_run_failure.py`) usa el par
+`ALTTEZ_ALERTS_TELEGRAM_BOT_TOKEN`/`_CHAT_ID` si ambos existen; si no, el par
+`ALTTEZ_DAILY_BRIEF_TELEGRAM_BOT_TOKEN`/`_CHAT_ID`. No mezcla pares ni consulta
+`ALTTEZ_ALERTS_TELEGRAM_ENABLED`.
+
 ## Reglas de seguridad
 
 - Nunca mostrar `.env` en logs, respuestas o commits.
