@@ -1,4 +1,7 @@
 import argparse
+import contextlib
+import io
+import os
 import unittest
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -10,7 +13,10 @@ from sqlalchemy import text
 
 from alttez.nba import data, predict, store
 from alttez.nba.store import DateWindow, InsertOutcome
+from alttez.reports.nba_digest import build_nba_digest
+from alttez.reports.nba_preview_states import STATES
 from scripts import nba_daily
+from tests.fake_telegram import FakeTelegram, point_delivery_at
 from tests.nba_sqlite import make_engine
 from tests.nba_synthetic import synthetic_games
 from tests.test_nba_predict import scheduled
@@ -173,7 +179,7 @@ class RunTests(unittest.TestCase):
             return nba_daily.run(args, fetch=self.fetch, now=self.now)
 
     def test_dry_run_prints_predictions_and_never_touches_a_database(self):
-        code, output = self.run_script(self.args())
+        code, output, _ = self.run_script(self.args())
         self.assertEqual(code, 0)
         self.assertIn("mode: dry-run", output)
         self.assertIn("Predictions (2)", output)
@@ -182,10 +188,10 @@ class RunTests(unittest.TestCase):
 
     def test_write_mode_stores_once_and_a_rerun_stores_nothing_new(self):
         engine = make_engine(self)
-        code, output = self.run_script(self.args(dry_run=False), engine=engine)
+        code, output, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertEqual(code, 0)
         self.assertIn("stored 2 new, 0 upgraded to the blend after a line appeared, 0 already present, 0 past tipoff", output)
-        _, again = self.run_script(self.args(dry_run=False), engine=engine)
+        _, again, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 2 already present, 0 past tipoff", again)
         with engine.connect() as connection:
             self.assertEqual(connection.execute(text("select count(*) from public.nba_predictions")).scalar(), 2)
@@ -204,10 +210,10 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
             nba_daily, "resolve_engine", return_value=engine
         ):
-            _, first = nba_daily.run(args, fetch=unlined, now=self.now)
-            _, second = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
-            _, third = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
-            _, late = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
+            _, first, _ = nba_daily.run(args, fetch=unlined, now=self.now)
+            _, second, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
+            _, third, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
+            _, late, _ = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
         self.assertIn("stored 1 new, 0 upgraded", first)
         self.assertIn("stored 0 new, 1 upgraded", second)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 1 already present", third)
@@ -220,7 +226,7 @@ class RunTests(unittest.TestCase):
         engine = make_engine(self)
         stale_today = self.today + timedelta(days=9)
         inputs = self.inputs(scheduled_dates=(self.today + timedelta(days=2),))
-        code, message = self.run_script(self.args(date=stale_today.isoformat(), dry_run=False), engine=engine, inputs=inputs)
+        code, message, _ = self.run_script(self.args(date=stale_today.isoformat(), dry_run=False), engine=engine, inputs=inputs)
         self.assertEqual(code, nba_daily.EXIT_STALE_DATA)
         self.assertIn("stale_data", message)
         with engine.connect() as connection:
@@ -230,8 +236,74 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", side_effect=data.NbaDataError("down")), mock.patch.object(
             nba_daily, "resolve_engine", return_value=None
         ):
-            code, _ = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+            code, _, _ = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
         self.assertEqual(code, nba_daily.EXIT_DATA_ERROR)
+
+
+class DeliveryFormatTests(unittest.TestCase):
+    digest = STATES["today"]()
+    text = build_nba_digest(digest)
+
+    def main(self, fmt=None, *, refuse=None):
+        env = {
+            "ALTTEZ_DAILY_BRIEF_TELEGRAM_BOT_TOKEN": "test-token",
+            "ALTTEZ_DAILY_BRIEF_TELEGRAM_CHAT_ID": "42",
+            "ALTTEZ_DAILY_BRIEF_DELIVERY_MAX_ATTEMPTS": "1",
+        }
+        if fmt is not None:
+            env[nba_daily.DIGEST_FORMAT_ENV] = fmt
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(
+            nba_daily, "run", return_value=(0, self.text, self.digest)
+        ), FakeTelegram(refuse) as fake, point_delivery_at(fake), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = nba_daily.main(["--dry-run", "--deliver"])
+        return code, fake, out.getvalue(), err.getvalue()
+
+    def test_the_format_is_read_from_the_environment_and_defaults_to_text(self):
+        for value, expected in ((None, "text"), ("", "text"), (" Card ", "card"), ("pdf", "pdf")):
+            with self.subTest(value=value), mock.patch.dict(os.environ):
+                os.environ.pop(nba_daily.DIGEST_FORMAT_ENV, None)
+                if value is not None:
+                    os.environ[nba_daily.DIGEST_FORMAT_ENV] = value
+                with mock.patch.object(nba_daily, "run", return_value=(0, self.text, self.digest)), mock.patch.object(
+                    nba_daily, "deliver_nba_digest", return_value=(True, None)
+                ) as deliver, contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(nba_daily.main(["--dry-run", "--deliver"]), 0)
+                deliver.assert_called_once_with(
+                    self.digest, self.text, snapshot_dir=nba_daily.DEFAULT_SNAPSHOT_DIR, fmt=expected
+                )
+
+    def test_nothing_is_delivered_without_the_deliver_flag(self):
+        with mock.patch.object(nba_daily, "run", return_value=(0, self.text, self.digest)), mock.patch.object(
+            nba_daily, "deliver_nba_digest"
+        ) as deliver, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(nba_daily.main(["--dry-run"]), 0)
+        deliver.assert_not_called()
+
+    def test_unset_format_prints_and_delivers_the_text_digest_exit_zero(self):
+        code, fake, out, _ = self.main()
+        self.assertEqual(code, 0)
+        self.assertIn("digest delivered", out)
+        self.assertEqual(set(fake.methods()), {"sendMessage"})
+
+    def test_card_format_delivers_photo_and_document(self):
+        code, fake, out, _ = self.main("card")
+        self.assertEqual((code, fake.methods()), (0, ["sendPhoto", "sendDocument"]))
+        self.assertIn("digest delivered", out)
+
+    def test_a_failed_photo_still_exits_zero_with_the_text_digest_delivered(self):
+        code, fake, out, err = self.main("card", refuse={"sendPhoto": 400})
+        self.assertEqual(code, 0)
+        self.assertEqual(fake.methods()[0], "sendPhoto")
+        self.assertEqual(set(fake.methods()[1:]), {"sendMessage"})
+        self.assertIn("digest delivered", out)
+        self.assertIn("photo was not delivered", err)
+
+    def test_when_even_the_text_digest_fails_the_exit_code_is_the_delivery_failure(self):
+        code, _, out, err = self.main("card", refuse={"sendPhoto": 400, "sendMessage": 400})
+        self.assertEqual(code, nba_daily.EXIT_DELIVERY_FAILED)
+        self.assertNotIn("digest delivered", out)
+        self.assertIn("digest delivery failed", err)
 
 
 class EngineResolutionTests(unittest.TestCase):

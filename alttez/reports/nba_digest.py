@@ -13,7 +13,7 @@ from datetime import date
 
 import numpy as np
 
-from alttez.evaluation.paired import paired_bootstrap_diff
+from alttez.evaluation.paired import PairedDiff, paired_bootstrap_diff
 from alttez.nba.data import ATTRIBUTION
 from alttez.nba.predict import PredictionRun
 from alttez.nba.store import GradedSummary, ServedModel
@@ -58,6 +58,20 @@ def _prediction_lines(run: PredictionRun) -> list[str]:
     return lines
 
 
+def served_vs_market_diff(summary: GradedSummary) -> PairedDiff:
+    return paired_bootstrap_diff(
+        summary.served_losses(),
+        summary.market_losses(),
+        n_boot=BOOTSTRAP_DRAWS,
+        seed=0,
+        block_ids=np.array([r.game_date.isoformat() for r in summary.market_rows]),
+    )
+
+
+def diff_verdict(diff: PairedDiff) -> str:
+    return "served better" if diff.a_better else "market better" if diff.b_better else "no significant difference"
+
+
 def _scoreboard_lines(summary: GradedSummary) -> list[str]:
     lines = ["Live scoreboard (graded games so far, one served row per game)"]
     if summary.n == 0:
@@ -84,14 +98,8 @@ def _scoreboard_lines(summary: GradedSummary) -> list[str]:
     if summary.n_market < MIN_GAMES_FOR_INTERVAL:
         lines.append(f"- served minus market Brier: no interval until n >= {MIN_GAMES_FOR_INTERVAL}")
         return lines
-    diff = paired_bootstrap_diff(
-        summary.served_losses(),
-        summary.market_losses(),
-        n_boot=BOOTSTRAP_DRAWS,
-        seed=0,
-        block_ids=np.array([r.game_date.isoformat() for r in summary.market_rows]),
-    )
-    verdict = "served better" if diff.a_better else "market better" if diff.b_better else "no significant difference"
+    diff = served_vs_market_diff(summary)
+    verdict = diff_verdict(diff)
     lines.append(
         f"- served minus market Brier {diff.mean_diff:+.4f}, 95% CI [{diff.ci_low:+.4f}, {diff.ci_high:+.4f}] "
         f"(paired bootstrap by game date): {verdict}"

@@ -3,6 +3,8 @@
     python scripts/nba_daily.py [--date YYYY-MM-DD] [--database-url URL] [--dry-run] [--deliver] [--html PATH]
 
 Without a database URL, or with ``--dry-run``, nothing is written to the database.
+``--deliver`` sends the text digest, or the decision card and its report when
+``ALTTEZ_NBA_DIGEST_FORMAT`` is ``card``; any card failure falls back to the text digest.
 The digest is printed and can optionally be saved as HTML. ``--dry-run`` opens the
 database (for reads) only when ``--database-url`` is given explicitly. Exit codes:
 0 ok, 1 delivery failed, 2 data or database error, 3 ``stale_data``.
@@ -13,6 +15,7 @@ from __future__ import annotations
 import argparse
 import html
 import logging
+import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -29,9 +32,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from alttez.api.db import get_database_url, get_engine
 from alttez.nba import data, predict, store
 from alttez.nba.data import NbaDataError
-from alttez.reports.nba_digest import DigestInput, build_nba_digest, deliver_digest
+from alttez.reports.nba_digest import DigestInput, build_nba_digest
+from alttez.reports.nba_digest_delivery import FORMAT_TEXT, deliver_nba_digest
 
 DEFAULT_CACHE_DIR = _REPO_ROOT / "artifacts" / "nba"
+DEFAULT_SNAPSHOT_DIR = _REPO_ROOT / "data" / "snapshot"
+DIGEST_FORMAT_ENV = "ALTTEZ_NBA_DIGEST_FORMAT"
 GRADING_LOOKBACK_DAYS = 3
 EARLIEST_GAME_DATE = date(2000, 1, 1)
 EXIT_DELIVERY_FAILED = 1
@@ -118,7 +124,8 @@ def resolve_engine(args: argparse.Namespace) -> Engine | None:
 
 def run(
     args: argparse.Namespace, *, fetch: ScoreboardFetch = data.fetch_espn_scoreboard, now: datetime | None = None
-) -> tuple[int, str]:
+) -> tuple[int, str, DigestInput | None]:
+    """Returns ``(exit code, digest text or error message, the digest input)``; the input is ``None`` on failure."""
     fixed_now = now
     now = now or datetime.now(UTC)
     today = date.fromisoformat(args.date) if args.date else now.date()
@@ -136,7 +143,7 @@ def run(
             prediction_run = predict.predict_upcoming(inputs, today=today, now=now, fetch=fetch)
         except predict.StaleDataError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
-            return EXIT_STALE_DATA, str(exc)
+            return EXIT_STALE_DATA, str(exc), None
         if write:
             counts = store_predictions(engine, prediction_run, now=fixed_now)
             notes.append(
@@ -148,15 +155,13 @@ def run(
         summary = store.load_graded_summary(engine, store.DateWindow(EARLIEST_GAME_DATE, today)) if engine is not None else None
     except (NbaDataError, SQLAlchemyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        return EXIT_DATA_ERROR, str(exc)
+        return EXIT_DATA_ERROR, str(exc), None
 
-    text = build_nba_digest(
-        DigestInput(
-            today=today, run=prediction_run, graded_this_run=report.graded, unresolved=report.unresolved,
-            summary=summary, notes=notes, mode=mode,
-        )
+    digest = DigestInput(
+        today=today, run=prediction_run, graded_this_run=report.graded, unresolved=report.unresolved,
+        summary=summary, notes=notes, mode=mode,
     )
-    return 0, text
+    return 0, build_nba_digest(digest), digest
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -169,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args(argv)
 
-    code, text = run(args)
+    code, text, digest = run(args)
     if code != 0:
         return code
     print(text)
@@ -186,7 +191,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         args.html.write_text(page, encoding="utf-8")
     if args.deliver:
-        delivered, error = deliver_digest(text)
+        assert digest is not None
+        digest_format = os.getenv(DIGEST_FORMAT_ENV, "").strip().lower() or FORMAT_TEXT
+        delivered, error = deliver_nba_digest(digest, text, snapshot_dir=DEFAULT_SNAPSHOT_DIR, fmt=digest_format)
         if not delivered:
             print(f"ERROR: digest delivery failed: {error}", file=sys.stderr)
             return EXIT_DELIVERY_FAILED
