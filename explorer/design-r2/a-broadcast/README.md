@@ -1,6 +1,6 @@
 # Direction A: Broadcast ("Telemetry Desk")
 
-Sports-data broadcast graphics and stadium timing tower register for ALTTEZ Predictive. Built with Vite, D3 (`d3-scale`, `d3-shape`, `d3-array`), GSAP, and self-hosted `Barlow Condensed`, `IBM Plex Sans`, and `IBM Plex Mono`.
+Sports-data broadcast graphics and stadium timing tower register for ALTTEZ Predictive. Built with Vite (port 5171), D3 (`d3-scale`, `d3-shape`, `d3-array`), GSAP, and self-hosted `Big Shoulders Display`, `Archivo`, and `Spline Sans Mono`.
 
 ## Commands
 

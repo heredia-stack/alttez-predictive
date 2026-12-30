@@ -4,9 +4,9 @@
 A high-precision sports-data broadcast control room and stadium timing tower inspired by Opta, The Athletic, ESPN Stats, and F1/Omega live telemetry graphics. Instead of muted academic cards, the interface presents walk-forward model validation as live-grade broadcast evidence: giant condensed delta numerals, lower-third verdict chyrons, engineered pitch and court SVG line-work, and a horizontal timing-tower scoreboard.
 
 ## 2. Typography Pairing (Self-Hosted, SIL OFL)
-- **Display Face:** `Barlow Condensed` (weights 700, 800 via `@fontsource/barlow-condensed`, Latin subset).
-- **Text & Data Face:** `IBM Plex Sans` (weights 400, 500, 600 via `@fontsource/ibm-plex-sans`) paired with `IBM Plex Mono` (weights 500, 600 via `@fontsource/ibm-plex-mono`) with `font-variant-numeric: tabular-nums`.
-- **Justification:** `Barlow Condensed` delivers authentic stadium-scoreboard compression so `120px to 220px` hero deltas command the viewport without wrapping, while `IBM Plex Sans` and `IBM Plex Mono` provide clinical, engineered legibility across dense confidence intervals and lower-third telemetry readouts.
+- **Display Face:** `Big Shoulders Display` (weights 700, 800 via `@fontsource/big-shoulders-display`, Latin subset).
+- **Text & Data Face:** `Archivo` (weights 400, 500, 600 via `@fontsource/archivo`) paired with `Spline Sans Mono` (weights 500, 600 via `@fontsource/spline-sans-mono`) with `font-variant-numeric: tabular-nums`.
+- **Justification:** `Big Shoulders Display` brings authentic stadium-scoreboard compression at `140px to 220px` scale without the generic template look of Barlow Condensed, while `Archivo` and `Spline Sans Mono` give dense bootstrap intervals and telemetry chyrons crisp technical precision.
 
 ## 3. Palette (Light and Dark, Designed Independently)
 - **Dark Theme ("Studio Control Room"):**

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALTTEZ Predictive | Probability Atlas Overview</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/styles/poster.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="po-header">
+    <div class="po-header-inner">
+      <div class="po-brand">
+        <span class="po-wordmark">ALTTEZ Probability Atlas</span>
+        <span class="po-subline">Walk-Forward Validation Poster</span>
+      </div>
+      <nav class="po-nav" aria-label="Primary">
+        <a class="po-nav-link" href="./index.html" aria-current="page">Overview</a>
+        <a class="po-nav-link" href="./streaks.html">Streaks</a>
+        <button class="po-btn" type="button" data-theme-toggle aria-pressed="false">
+          <span data-theme-label>Observatory dark</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="po-edition-bar" aria-label="Validation dataset selector">
+    <div class="po-edition-inner">
+      <div class="po-tabs" role="group" aria-label="Validation views">
+        <button class="po-btn" type="button" data-view-btn="soccer_heldout" aria-pressed="true">Soccer Held-Out (2023 to 2025)</button>
+        <button class="po-btn" type="button" data-view-btn="soccer_diagnosis" aria-pressed="false">Soccer Diagnosis (2018 to 2025)</button>
+        <button class="po-btn" type="button" data-view-btn="nba" aria-pressed="false">NBA (2020-21 to 2025-26)</button>
+      </div>
+      <div class="po-scope-note" id="edition-scope">3,191 held-out matches</div>
+    </div>
+  </section>
+
+  <main id="main-content">
+    <!-- Chapter 1: Generative Match Field -->
+    <section class="po-chapter" id="chapter-1" aria-labelledby="verdict-headline">
+      <div class="po-chapter-inner po-split">
+        <div>
+          <div class="po-chapter-num">Chapter 01 / The Untouched Sample</div>
+          <p class="po-hero-numeral is-accent" id="poster-hero-numeral">-0.0728</p>
+          <h1 class="po-thesis" id="verdict-headline" data-verdict-headline>Loading verdict...</h1>
+          <p class="po-prose" id="chapter1-prose">
+            Every dot represents one real match scored walk-forward from ratings dated strictly before kickoff. Scroll or toggle resolution to sort the field into observed outcomes.
+          </p>
+        </div>
+
+        <div class="po-plate">
+          <div class="po-plate-head">
+            <h2 class="po-plate-title" id="canvas-title">3,191 Matches: Constellation to Outcome Share</h2>
+            <button class="po-btn" type="button" id="canvas-mode-btn" aria-pressed="false">Sort into outcomes</button>
+          </div>
+          <div class="po-canvas-wrap">
+            <canvas id="match-field-canvas" aria-label="Generative dot field of held-out matches"></canvas>
+          </div>
+          <div class="po-canvas-legend" id="canvas-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 2: Draw Bias & Calibration Plate -->
+    <section class="po-chapter is-alt" id="chapter-2" aria-labelledby="cal-heading">
+      <div class="po-chapter-inner">
+        <div class="po-chapter-num">Chapter 02 / Why the Legacy Champion Lost</div>
+        <div class="po-section-head">
+          <div>
+            <h2 class="po-h2" id="cal-heading">Draw Over-Prediction vs Observed Frequency</h2>
+            <p class="po-prose" id="cal-prose">
+              On held-out soccer matches, the legacy Poisson champion predicted draws 28.3% of the time against 23.3% observed, with a flat draw curve that temperature scaling could not repair.
+            </p>
+          </div>
+        </div>
+        <div class="po-plate">
+          <div class="po-svg-wrap" id="calibration-plate"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Paired-Bootstrap Evidence Plate -->
+    <section class="po-chapter" id="chapter-3" aria-labelledby="boot-heading">
+      <div class="po-chapter-inner">
+        <div class="po-chapter-num">Chapter 03 / Paired Bootstrap Uncertainty</div>
+        <div class="po-section-head">
+          <div>
+            <h2 class="po-h2" id="boot-heading">Date-Blocked Paired Loss Differences</h2>
+            <p class="po-prose">
+              Resampled 2,000 times by match date. Hollow marks indicate intervals crossing 0.000, where no measurable difference exists.
+            </p>
+          </div>
+          <button class="po-btn" type="button" data-table-toggle="boot-table-wrap" aria-expanded="false">View as table</button>
+        </div>
+        <div class="po-plate">
+          <div class="po-svg-wrap" id="bootstrap-plate"></div>
+          <div class="po-margin-note" id="boot-inspector" aria-live="polite">Select or hover a comparison to read full interval details.</div>
+          <div class="po-table-wrap" id="boot-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Dot-Strip Scoreboard -->
+    <section class="po-chapter is-alt" id="chapter-4" aria-labelledby="score-heading">
+      <div class="po-chapter-inner">
+        <div class="po-chapter-num">Chapter 04 / Identical-Fixture Scoreboard</div>
+        <div class="po-section-head">
+          <div>
+            <h2 class="po-h2" id="score-heading">Multi-Metric Model Ranking</h2>
+            <p class="po-prose">
+              Brier error, log loss, and top-pick accuracy compared horizontally across every baseline and candidate on the exact same matches.
+            </p>
+          </div>
+          <button class="po-btn" type="button" data-table-toggle="score-table-wrap" aria-expanded="false">View as table</button>
+        </div>
+        <div class="po-plate">
+          <div class="po-svg-wrap" id="dotstrip-plate"></div>
+          <div class="po-table-wrap" id="score-table-wrap" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="po-footer">
+    <div class="po-footer-inner">
+      <div>
+        <strong>Sources &amp; Reproduction:</strong>
+        <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0) and
+        <a href="https://github.com/sportsdataverse/hoopR-nba-data">hoopR-nba-data</a> (CC BY 4.0).
+        Command: <code id="footer-cmd">python scripts/validate_soccer.py</code>
+      </div>
+      <div>
+        <strong>Colophon &amp; Disclaimer:</strong>
+        ALTTEZ Predictive is a walk-forward statistical research project. Numbers carry no betting or financial advice.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/overview.js"></script>
+</body>
+</html>

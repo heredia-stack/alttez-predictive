@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALTTEZ Predictive | Heritage Geometry Overview</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/styles/brand.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="hz-header">
+    <div class="hz-header-inner">
+      <div class="hz-brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <polygon points="2,6 18,6 14,12 2,12" fill="var(--primary)" />
+          <polygon points="9,12 15,12 15,28 9,28" fill="var(--ink)" />
+          <polygon points="16,14 32,14 28,20 16,20" fill="var(--ink)" />
+          <polygon points="21,20 27,20 27,30 21,30" fill="var(--primary)" />
+        </svg>
+        <div>
+          <div class="hz-wordmark">ALTTEZ Predictive</div>
+          <div class="hz-sub">Heritage Geometry Explorer</div>
+        </div>
+      </div>
+
+      <nav class="hz-nav" aria-label="Primary">
+        <a class="hz-btn" href="./index.html" aria-current="page">Overview</a>
+        <a class="hz-btn" href="./streaks.html">Streaks</a>
+        <button class="hz-btn" type="button" data-theme-toggle aria-pressed="false">
+          <span data-theme-label>Heritage Night</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="hz-main">
+    <section class="hz-controls" aria-label="Validation dataset selector">
+      <div class="hz-tabs" role="group" aria-label="Validation views">
+        <button class="hz-btn" type="button" data-view-btn="soccer_heldout" aria-pressed="true">Soccer Held-Out (2023 to 2025)</button>
+        <button class="hz-btn" type="button" data-view-btn="soccer_diagnosis" aria-pressed="false">Soccer Diagnosis (2018 to 2025)</button>
+        <button class="hz-btn" type="button" data-view-btn="nba" aria-pressed="false">NBA (2020-21 to 2025-26)</button>
+      </div>
+      <div class="hz-scope" id="brand-scope">3,191 scored matches</div>
+    </section>
+
+    <section class="hz-hero" aria-labelledby="verdict-headline">
+      <div class="hz-hero-plane">
+        <div>
+          <p class="hz-eyebrow">Walk-Forward Paired Verdict</p>
+          <p class="hz-hero-numeral" id="brand-hero-numeral">-0.0728</p>
+        </div>
+        <h1 class="hz-verdict-h1" id="verdict-headline" data-verdict-headline>Loading verdict...</h1>
+        <div class="hz-hero-meta" id="brand-hero-meta"></div>
+      </div>
+
+      <div class="hz-monolith-card">
+        <div>
+          <h2 class="hz-monolith-title">Double-T Error Descent Monolith</h2>
+          <p class="hz-lead" style="font-size: 14px; margin-bottom: 12px;">Stepped architectural plinths proportional to Brier error across baselines and the served rule.</p>
+        </div>
+        <div class="hz-svg-wrap" id="monolith-chart"></div>
+      </div>
+    </section>
+
+    <section class="hz-section" aria-labelledby="beam-heading">
+      <div class="hz-section-head">
+        <div>
+          <h2 class="hz-h2" id="beam-heading">Stepped-Beam Paired Differences</h2>
+          <p class="hz-lead">95% date-blocked bootstrap intervals anchored to 0.000. Hollow rings denote comparisons crossing zero.</p>
+        </div>
+        <button class="hz-btn" type="button" data-table-toggle="beam-table-wrap" aria-expanded="false">View as table</button>
+      </div>
+      <div class="hz-svg-wrap" id="beam-chart"></div>
+      <div class="hz-inspector" id="beam-inspector" aria-live="polite">Select or hover a comparison to inspect interval details.</div>
+      <div class="hz-table-wrap" id="beam-table-wrap" hidden></div>
+    </section>
+
+    <section class="hz-section" aria-labelledby="plinth-heading">
+      <div class="hz-section-head">
+        <div>
+          <h2 class="hz-h2" id="plinth-heading">Architectural Step-Elevation Scoreboard</h2>
+          <p class="hz-lead">Every model scored walk-forward on the identical match set.</p>
+        </div>
+        <button class="hz-btn" type="button" data-table-toggle="plinth-table-wrap" aria-expanded="false">View as table</button>
+      </div>
+      <div class="hz-plinths" id="plinth-scoreboard"></div>
+      <div class="hz-table-wrap" id="plinth-table-wrap" hidden></div>
+    </section>
+  </main>
+
+  <footer class="hz-footer">
+    <div class="hz-footer-inner">
+      <div>
+        <strong>Sources and Reproduction:</strong>
+        <a href="https://github.com/martj42/international_results">martj42/international_results</a> (CC0) and
+        <a href="https://github.com/sportsdataverse/hoopR-nba-data">hoopR-nba-data</a> (CC BY 4.0).
+        Run: <code id="footer-cmd">python scripts/validate_soccer.py</code>
+      </div>
+      <div>
+        <strong>Statistical Notice:</strong>
+        ALTTEZ Predictive is a walk-forward research project. Output is statistical measurement, not betting or financial advice.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/overview.js"></script>
+</body>
+</html>

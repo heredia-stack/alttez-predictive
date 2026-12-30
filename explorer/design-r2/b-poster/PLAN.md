@@ -4,9 +4,9 @@
 An editorial scrollytelling data poster inspired by NYT Upshot, The Pudding, Reuters Graphics, and Apple's product-story pacing. Each section occupies a full-viewport narrative chapter driven by GSAP ScrollTrigger: 3,191 real held-out matches resolve from a generative dot field into observed outcome columns, the calibration and draw-bias story draws itself against the diagonal, and the Monte Carlo null band forms around the observed streak.
 
 ## 2. Typography Pairing (Self-Hosted, SIL OFL)
-- **Display Face:** `Fraunces` (weights 400, 600, 700 via `@fontsource/fraunces`, Latin subset).
-- **Text & Data Face:** `Plus Jakarta Sans` (weights 400, 500, 600 via `@fontsource/plus-jakarta-sans`) paired with `JetBrains Mono` (weights 400, 500 via `@fontsource/jetbrains-mono`) with `tabular-nums`.
-- **Justification:** `Fraunces` brings unmistakable editorial broadsheet gravitas at `120px to 220px` scale so statistical verdicts read like investigative journalism rather than SaaS KPIs, while `Plus Jakarta Sans` and `JetBrains Mono` keep scrollytelling prose and bootstrap intervals crisp at every viewport width.
+- **Display Face:** `Newsreader` (weights 400, 600, 700 via `@fontsource/newsreader`, Latin subset).
+- **Text & Data Face:** `Familjen Grotesk` (weights 400, 500, 600 via `@fontsource/familjen-grotesk`) paired with `Martian Mono` (weights 400, 500 via `@fontsource/martian-mono`) with `tabular-nums`.
+- **Justification:** `Newsreader` brings optical-size editorial broadsheet authority at `180px to 200px` scale without the generic AI-template feel of Fraunces, while `Familjen Grotesk` and `Martian Mono` pair Nordic editorial clarity with high-legibility geometric intervals across desktop and mobile viewports.
 
 ## 3. Palette (Light and Dark, Designed Independently)
 - **Light Theme ("Archival Broadsheet"):**
