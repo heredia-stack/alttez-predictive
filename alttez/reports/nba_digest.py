@@ -32,6 +32,7 @@ class DigestInput:
     summary: GradedSummary | None
     notes: Sequence[str] = ()
     mode: str = "write"
+    used_cache: bool = False
 
 
 def _percent(p: float) -> str:

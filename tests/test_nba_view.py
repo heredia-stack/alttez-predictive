@@ -69,7 +69,7 @@ class NbaViewTests(unittest.TestCase):
     def test_html_escapes_digest_and_has_no_external_resources(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "digest.html"
-            with mock.patch.object(nba_daily, "run", return_value=(0, '<script>alert("x")</script>')):
+            with mock.patch.object(nba_daily, "run", return_value=(0, '<script>alert("x")</script>', None)):
                 self.assertEqual(nba_daily.main(["--dry-run", "--html", str(path)]), 0)
             page = path.read_text(encoding="utf-8")
             self.assertIn("&lt;script&gt;", page)

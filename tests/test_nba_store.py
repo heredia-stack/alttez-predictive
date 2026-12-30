@@ -218,6 +218,8 @@ class GradedSummaryTests(unittest.TestCase):
         self.assertAlmostEqual(summary.market_brier(), (0.16 + 0.81) / 2)
         self.assertEqual(summary.served_accuracy(), 2 / 3)
         self.assertEqual(summary.market_accuracy(), 0.5)
+        self.assertEqual((summary.served_hits(), summary.served_hits(market_games_only=True)), (2, 1))
+        self.assertEqual(summary.market_hits(), 1)
         self.assertEqual(len(summary.served_losses()), len(summary.market_losses()))
 
     def test_scheduled_rows_are_ignored(self):
