@@ -105,7 +105,14 @@ Datos: sportsdataverse/hoopR-nba-data (CC BY 4.0).""",
         self.assertNotIn("Hoy, ", text)
 
     def test_no_games_today_or_tomorrow(self):
-        self.assertIn("\n\nNo hay partidos hoy ni mañana.\n\n", message())
+        self.assertIn("\n\nNo hay partidos por empezar hoy ni mañana.\n\n", message())
+    def test_skipped_games_distinguish_no_forecasts_from_no_games(self):
+        no_skips = message()
+        with_skips = message(skipped=1)
+
+        self.assertIn("No hay partidos por empezar hoy ni mañana.", no_skips)
+        self.assertIn("No hay partidos con pronóstico hoy ni mañana.", with_skips)
+        self.assertIn("Hoy no hay partidos con pronóstico por empezar.", message(game(1, 1, 2, 0.6, utc(29, 17)), skipped=1))
 
     def test_the_record_line(self):
         self.assertIn("\nTodavía no hay pronósticos calificados.\n", message())

@@ -19,7 +19,7 @@ import html
 import logging
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -124,7 +124,6 @@ def resolve_engine(args: argparse.Namespace) -> Engine | None:
     return get_engine(args.database_url)
 
 
-# MUST KILL: run (untyped 3-tuple whose message is None on grade-only runs)
 def run(
     args: argparse.Namespace, *, fetch: ScoreboardFetch = data.fetch_espn_scoreboard, now: datetime | None = None
 ) -> tuple[int, str, str | None]:
@@ -161,6 +160,27 @@ def run(
                 f"{counts[store.InsertOutcome.UPGRADED]} upgraded to the blend after a line appeared, "
                 f"{counts[store.InsertOutcome.ALREADY_EXISTS]} already present, "
                 f"{counts[store.InsertOutcome.PAST_TIPOFF]} past tipoff"
+            )
+        if engine is not None and prediction_run.predictions:
+            game_dates = [planned.row.game_date for planned in prediction_run.predictions]
+            window = store.DateWindow(min(game_dates), max(game_dates))
+            stored_rows = store.served_rows(store.load_ungraded(engine, window))
+            stored_by_game = {row.game_id: row for row in stored_rows}
+            prediction_run = replace(
+                prediction_run,
+                predictions=tuple(
+                    replace(
+                        planned,
+                        row=replace(
+                            planned.row,
+                            p_home_served=stored.p_home_served,
+                            p_home_market=stored.p_home_market,
+                            served_model=stored.served_model,
+                        ),
+                    )
+                    if (stored := stored_by_game.get(planned.row.game_id)) is not None else planned
+                    for planned in prediction_run.predictions
+                ),
             )
         summary = store.load_graded_summary(engine, store.DateWindow(EARLIEST_GAME_DATE, today)) if engine is not None else None
     except (NbaDataError, SQLAlchemyError) as exc:

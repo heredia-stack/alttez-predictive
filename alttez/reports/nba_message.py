@@ -78,12 +78,17 @@ def _schedule_sections(run: PredictionRun, now: datetime) -> list[str]:
             sections.append(["Mañana temprano", *_game_lines(early, unlined_seen=seen)])
     elif tomorrows:
         games = [planned for planned, _ in tomorrows]
+        no_games = "Hoy no hay partidos con pronóstico por empezar." if run.skipped else "Hoy no hay partidos por empezar."
         sections = [
-            ["Hoy no hay partidos por empezar."],
+            [no_games],
             [f"Mañana, {_games(len(games))} (hora de Bogotá)", *_game_lines(games, unlined_seen=False)],
         ]
     else:
-        sections = [["No hay partidos hoy ni mañana."]]
+        line = (
+            "No hay partidos con pronóstico hoy ni mañana."
+            if run.skipped else "No hay partidos por empezar hoy ni mañana."
+        )
+        sections = [[line]]
     return ["\n".join(section) for section in sections]
 
 

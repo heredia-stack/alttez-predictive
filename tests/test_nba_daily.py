@@ -200,6 +200,24 @@ class RunTests(unittest.TestCase):
         self.assertIn("Hoy, 2 partidos (hora de Bogotá)", message)
         self.assertNotIn("Aviso", message)
 
+    def test_message_uses_the_stored_probability_for_an_existing_game(self):
+        engine = make_engine(self)
+        stored = make_row(
+            9999999, p_served=0.2, market=0.2, game_date=self.today, tipoff_utc=self.tip,
+            home_team_id=1, away_team_id=2,
+        )
+        store.insert_prediction_if_absent(engine, stored, now=self.now - timedelta(hours=1))
+        fresh = replace(stored, p_home_elo=0.8, p_home_market=0.8, p_home_served=0.8)
+        planned = predict.PlannedPrediction(fresh, "ATL", "BOS")
+        prediction_run = predict.PredictionRun((planned,), (), self.today, (2025, 2026), 100)
+
+        with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
+            nba_daily, "resolve_engine", return_value=engine
+        ), mock.patch.object(nba_daily.predict, "predict_upcoming", return_value=prediction_run):
+            code, _, message = nba_daily.run(self.args(dry_run=False), fetch=self.fetch, now=self.now)
+
+        self.assertEqual(code, 0)
+        self.assertIn("Boston 80 % en Atlanta", message)
     def test_write_mode_stores_once_and_a_rerun_stores_nothing_new(self):
         engine = make_engine(self)
         code, output, _ = self.run_script(self.args(dry_run=False), engine=engine)
