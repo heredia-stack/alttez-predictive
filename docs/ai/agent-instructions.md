@@ -46,7 +46,7 @@ python scripts/run_challenger_cycle.py --date 2026-05-26
 .\scripts\run_daily_process.ps1 -ApplyMigrations -WriteSmoke
 ```
 
-Ruff is configured in `ruff.toml`; run `ruff check .` for linting (install the CI version with `pip install ruff==0.17.5`; it is not in `requirements.txt`). CI runs it as a blocking job. `unittest discover -s tests` is the test contract. CI (`.github/workflows/ci.yml`) runs tests, lint, and the migration chain on every push and pull request. The `pre-push` hook (`.githooks/pre-push`, install via `git config core.hooksPath .githooks`) additionally runs `scripts/shadow_readiness_check.py`. `daily_process.yml` runs the whole pipeline on a 02:00 UTC schedule.
+Ruff is configured in `ruff.toml`; run `ruff check .` for linting (install the CI version with `pip install ruff==0.17.5`; it is not in `requirements.txt`). CI runs it as a blocking job. `unittest discover -s tests` is the test contract. CI (`.github/workflows/ci.yml`) runs tests, lint, and the migration chain on every push and pull request. The `pre-push` hook (`.githooks/pre-push`, install via `git config core.hooksPath .githooks`) additionally runs `scripts/shadow_readiness_check.py`. `daily_process.yml` has three schedules: soccer at 02:00 UTC, NBA grading at 13:17 UTC and the NBA predictions and message at 21:17 UTC (`run_daily_process.ps1 -Pipeline`; a manual dispatch runs `all`). If the job fails, a `notify-failure` job sends a Telegram notice (`scripts/notify_run_failure.py`, stdlib only).
 
 ## Architecture (big picture)
 

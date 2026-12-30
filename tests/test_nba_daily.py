@@ -1,5 +1,7 @@
 import argparse
+import io
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -19,6 +21,9 @@ from tests.test_nba_store import NOW, TIPOFF, make_row
 TODAY = date(2026, 11, 18)
 
 
+NOTHING_COMPLETED = pd.DataFrame(columns=["game_id", "home_score", "away_score"])
+
+
 def finished(game_id, home_score, away_score, *, home=28, away=18):
     return replace(
         scheduled(game_id, home, away, TIPOFF, state="post"), home_score=home_score, away_score=away_score
@@ -36,9 +41,9 @@ class GradeFinishedTests(unittest.TestCase):
         self.calls.append(day)
         return [finished(1, 112, 101), replace(scheduled(2, 28, 18, TIPOFF), state="in")]
 
-    def grade(self, **kwargs):
+    def grade(self, *, write=True, completed=NOTHING_COMPLETED):
         return nba_daily.grade_finished(
-            self.engine, TODAY, now=TIPOFF + timedelta(hours=5), fetch=self.fetch, write=kwargs.get("write", True)
+            self.engine, TODAY, now=TIPOFF + timedelta(hours=5), fetch=self.fetch, write=write, completed=completed
         )
 
     def test_finished_games_are_graded_and_the_rest_stay_scheduled(self):
@@ -73,8 +78,17 @@ class GradeFinishedTests(unittest.TestCase):
 
     def test_nothing_is_fetched_when_nothing_is_pending(self):
         engine = make_engine(self)
-        report = nba_daily.grade_finished(engine, TODAY, now=NOW, fetch=self.fetch, write=True)
+        report = nba_daily.grade_finished(
+            engine, TODAY, now=NOW, fetch=self.fetch, write=True, completed=NOTHING_COMPLETED
+        )
         self.assertEqual((report.graded, self.calls), (0, []))
+
+    def test_completed_games_grade_without_asking_the_scoreboard(self):
+        completed = pd.DataFrame({"game_id": [1, 2], "home_score": [99, 120], "away_score": [104, 100]})
+        report = self.grade(completed=completed)
+        self.assertEqual((report.graded, report.unresolved, self.calls), (2, 0, []))
+        rows = store.load_graded_summary(self.engine, DateWindow(date(2026, 11, 1), date(2026, 11, 30))).rows
+        self.assertEqual([(r.game_id, r.home_score, r.home_win) for r in rows], [(1, 99, False), (2, 120, True)])
 
     def test_postponed_and_invalid_results_do_not_block_other_games(self):
         postponed = {
@@ -92,7 +106,8 @@ class GradeFinishedTests(unittest.TestCase):
         board = [game, finished(1, 0, 0), finished(2, 112, 101)]
         with self.assertLogs("scripts.nba_daily", level="WARNING") as logs:
             report = nba_daily.grade_finished(
-                self.engine, TODAY, now=TIPOFF + timedelta(hours=5), fetch=lambda _: board, write=True
+                self.engine, TODAY, now=TIPOFF + timedelta(hours=5), fetch=lambda _: board, write=True,
+                completed=NOTHING_COMPLETED,
             )
         self.assertEqual(report.graded, 1)
         self.assertIn("1", " ".join(logs.output))
@@ -106,7 +121,7 @@ class GradeFinishedTests(unittest.TestCase):
         for write in (False, True):
             report = nba_daily.grade_finished(
                 engine, TODAY, now=TIPOFF + timedelta(hours=5),
-                fetch=lambda _: [finished(1, 112, 101)], write=write,
+                fetch=lambda _: [finished(1, 112, 101)], write=write, completed=NOTHING_COMPLETED,
             )
             self.assertEqual(report.graded, 1)
         with engine.connect() as connection:
@@ -154,7 +169,10 @@ class RunTests(unittest.TestCase):
         cls.now = cls.tip - timedelta(hours=10)
 
     def args(self, **overrides):
-        values = dict(date=self.today.isoformat(), database_url=None, dry_run=True, deliver=False, cache_dir=Path("."))
+        values = dict(
+            date=self.today.isoformat(), database_url=None, dry_run=True, deliver=False, grade_only=False,
+            cache_dir=Path("."),
+        )
         values.update(overrides)
         return argparse.Namespace(**values)
 
@@ -173,19 +191,39 @@ class RunTests(unittest.TestCase):
             return nba_daily.run(args, fetch=self.fetch, now=self.now)
 
     def test_dry_run_prints_predictions_and_never_touches_a_database(self):
-        code, output = self.run_script(self.args())
+        code, output, message = self.run_script(self.args())
         self.assertEqual(code, 0)
         self.assertIn("mode: dry-run", output)
         self.assertIn("Predictions (2)", output)
         self.assertIn("[blend]", output)
         self.assertIn("[elo+platt]", output)
+        self.assertIn("Hoy, 2 partidos (hora de Bogotá)", message)
+        self.assertNotIn("Aviso", message)
 
+    def test_message_uses_the_stored_probability_for_an_existing_game(self):
+        engine = make_engine(self)
+        stored = make_row(
+            9999999, p_served=0.2, market=0.2, game_date=self.today, tipoff_utc=self.tip,
+            home_team_id=1, away_team_id=2,
+        )
+        store.insert_prediction_if_absent(engine, stored, now=self.now - timedelta(hours=1))
+        fresh = replace(stored, p_home_elo=0.8, p_home_market=0.8, p_home_served=0.8)
+        planned = predict.PlannedPrediction(fresh, "ATL", "BOS")
+        prediction_run = predict.PredictionRun((planned,), (), self.today, (2025, 2026), 100)
+
+        with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
+            nba_daily, "resolve_engine", return_value=engine
+        ), mock.patch.object(nba_daily.predict, "predict_upcoming", return_value=prediction_run):
+            code, _, message = nba_daily.run(self.args(dry_run=False), fetch=self.fetch, now=self.now)
+
+        self.assertEqual(code, 0)
+        self.assertIn("Boston 80 % en Atlanta", message)
     def test_write_mode_stores_once_and_a_rerun_stores_nothing_new(self):
         engine = make_engine(self)
-        code, output = self.run_script(self.args(dry_run=False), engine=engine)
+        code, output, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertEqual(code, 0)
         self.assertIn("stored 2 new, 0 upgraded to the blend after a line appeared, 0 already present, 0 past tipoff", output)
-        _, again = self.run_script(self.args(dry_run=False), engine=engine)
+        _, again, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 2 already present, 0 past tipoff", again)
         with engine.connect() as connection:
             self.assertEqual(connection.execute(text("select count(*) from public.nba_predictions")).scalar(), 2)
@@ -204,10 +242,10 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
             nba_daily, "resolve_engine", return_value=engine
         ):
-            _, first = nba_daily.run(args, fetch=unlined, now=self.now)
-            _, second = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
-            _, third = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
-            _, late = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
+            _, first, _ = nba_daily.run(args, fetch=unlined, now=self.now)
+            _, second, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
+            _, third, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
+            _, late, _ = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
         self.assertIn("stored 1 new, 0 upgraded", first)
         self.assertIn("stored 0 new, 1 upgraded", second)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 1 already present", third)
@@ -220,18 +258,104 @@ class RunTests(unittest.TestCase):
         engine = make_engine(self)
         stale_today = self.today + timedelta(days=9)
         inputs = self.inputs(scheduled_dates=(self.today + timedelta(days=2),))
-        code, message = self.run_script(self.args(date=stale_today.isoformat(), dry_run=False), engine=engine, inputs=inputs)
+        code, log, message = self.run_script(
+            self.args(date=stale_today.isoformat(), dry_run=False), engine=engine, inputs=inputs
+        )
         self.assertEqual(code, nba_daily.EXIT_STALE_DATA)
-        self.assertIn("stale_data", message)
+        self.assertIn("stale_data", log)
+        self.assertIn("los resultados de la fuente están atrasados", message)
         with engine.connect() as connection:
             self.assertEqual(connection.execute(text("select count(*) from public.nba_predictions")).scalar(), 0)
+
+    def test_a_game_missed_by_a_long_outage_is_graded_from_the_completed_games(self):
+        engine = make_engine(self)
+        game = self.games[self.games["game_date"] <= pd.Timestamp(self.today - timedelta(days=10))].iloc[-1]
+        game_date = game["game_date"].date()
+        tip = datetime.combine(game_date, datetime.min.time(), tzinfo=UTC) + timedelta(hours=20)
+        row = make_row(int(game["game_id"]), game_date=game_date, tipoff_utc=tip)
+        store.insert_prediction_if_absent(engine, row, now=tip - timedelta(hours=1))
+        self.run_script(self.args(dry_run=False), engine=engine)
+        graded = store.load_graded_summary(engine, DateWindow(game_date, game_date)).rows
+        self.assertEqual(
+            [(r.game_id, r.home_score, r.away_score) for r in graded],
+            [(row.game_id, game["home_score"], game["away_score"])],
+        )
 
     def test_data_errors_exit_two(self):
         with mock.patch.object(nba_daily, "refresh_inputs", side_effect=data.NbaDataError("down")), mock.patch.object(
             nba_daily, "resolve_engine", return_value=None
         ):
-            code, _ = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+            code, _, message = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+            grade_code, _, grade_message = nba_daily.run(
+                self.args(grade_only=True), fetch=self.fetch, now=self.now
+            )
         self.assertEqual(code, nba_daily.EXIT_DATA_ERROR)
+        self.assertIn("falló la consulta de los datos", message)
+        self.assertEqual((grade_code, grade_message), (nba_daily.EXIT_DATA_ERROR, None))
+
+    def test_grade_only_grades_and_neither_predicts_nor_checks_freshness(self):
+        engine = make_engine(self)
+        store.insert_prediction_if_absent(engine, make_row(1), now=NOW)
+        stale_today = self.today + timedelta(days=9)
+        inputs = self.inputs(scheduled_dates=(self.today + timedelta(days=2),))
+        with mock.patch.object(nba_daily, "refresh_inputs", return_value=inputs), mock.patch.object(
+            nba_daily, "resolve_engine", return_value=engine
+        ):
+            code, log, message = nba_daily.run(
+                self.args(date=stale_today.isoformat(), dry_run=False, grade_only=True),
+                fetch=lambda _: [finished(1, 112, 101)], now=self.now,
+            )
+        self.assertEqual((code, message), (0, None))
+        self.assertIn("Graded this run: ", log)
+        self.assertNotIn("Predictions", log)
+        with engine.connect() as connection:
+            self.assertEqual(connection.execute(text("select count(*) from public.nba_predictions")).scalar(), 1)
+
+    def test_a_failed_refresh_is_announced_in_the_message(self):
+        def cached(cache_dir, notes):
+            notes.append("data refresh failed, using cached copy: boom")
+            return self.inputs()
+
+        with mock.patch.object(nba_daily, "refresh_inputs", side_effect=cached), mock.patch.object(
+            nba_daily, "resolve_engine", return_value=None
+        ):
+            _, _, message = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+        self.assertIn("Aviso: no se pudieron actualizar los datos; resultados hasta el ", message)
+
+
+class MainTests(unittest.TestCase):
+    def main(self, outcome, *argv, delivery=(True, None)):
+        with mock.patch.object(nba_daily, "run", return_value=outcome), mock.patch.object(
+            nba_daily, "deliver_digest", return_value=delivery
+        ) as send, redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+            return nba_daily.main(list(argv)), send, out.getvalue()
+
+    def test_the_spanish_message_is_what_gets_delivered(self):
+        code, send, out = self.main((0, "english log", "mensaje"), "--deliver")
+        self.assertEqual(code, 0)
+        send.assert_called_once_with("mensaje")
+        self.assertIn("english log", out)
+        self.assertIn("mensaje", out)
+
+    def test_a_no_prediction_notice_is_delivered_and_keeps_the_exit_code(self):
+        for code in (nba_daily.EXIT_DATA_ERROR, nba_daily.EXIT_STALE_DATA):
+            for delivery in ((True, None), (False, "HTTP 400")):
+                with self.subTest(code=code, delivery=delivery):
+                    exit_code, send, out = self.main((code, "boom", "aviso"), "--deliver", delivery=delivery)
+                    self.assertEqual(exit_code, code)
+                    send.assert_called_once_with("aviso")
+                    self.assertNotIn("boom", out)
+
+    def test_a_failed_delivery_of_a_good_run_exits_one(self):
+        code, _, _ = self.main((0, "log", "mensaje"), "--deliver", delivery=(False, "HTTP 400"))
+        self.assertEqual(code, nba_daily.EXIT_DELIVERY_FAILED)
+
+    def test_nothing_is_sent_without_deliver_or_without_a_message(self):
+        for outcome, argv in (((0, "log", "mensaje"), ()), ((0, "log", None), ("--grade-only", "--deliver"))):
+            with self.subTest(argv=argv):
+                code, send, _ = self.main(outcome, *argv)
+                self.assertEqual(code, 0)
+                send.assert_not_called()
 
 
 class EngineResolutionTests(unittest.TestCase):

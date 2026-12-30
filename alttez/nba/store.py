@@ -328,9 +328,13 @@ class GradedSummary:
         rows = self.market_rows if market_games_only else self.rows
         return float(np.mean([r.brier for r in rows])) if rows else float("nan")
 
+    def served_hits(self, *, market_games_only: bool = False) -> int:
+        rows = self.market_rows if market_games_only else self.rows
+        return sum((r.p_home_served > 0.5) == r.home_win for r in rows)
+
     def served_accuracy(self, *, market_games_only: bool = False) -> float:
         rows = self.market_rows if market_games_only else self.rows
-        return float(np.mean([(r.p_home_served > 0.5) == r.home_win for r in rows])) if rows else float("nan")
+        return self.served_hits(market_games_only=market_games_only) / len(rows) if rows else float("nan")
 
     def served_losses(self) -> np.ndarray:
         return np.array([r.brier for r in self.market_rows], dtype=float)
@@ -342,11 +346,11 @@ class GradedSummary:
     def market_brier(self) -> float:
         return float(self.market_losses().mean()) if self.market_rows else float("nan")
 
+    def market_hits(self) -> int:
+        return sum((r.p_home_market > 0.5) == r.home_win for r in self.market_rows)
+
     def market_accuracy(self) -> float:
-        if not self.market_rows:
-            return float("nan")
-        p = np.array([r.p_home_market for r in self.market_rows], dtype=float)
-        return float(((p > 0.5) == (self._outcome(self.market_rows) == 1)).mean())
+        return self.market_hits() / self.n_market if self.market_rows else float("nan")
 
 
 def summarise_graded(rows: list[NbaPredictionRow]) -> GradedSummary:
