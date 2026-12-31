@@ -22,11 +22,11 @@ TEAM_NAMES = {
     29: "Memphis", 30: "Charlotte",
 }
 
-_LEGEND = (
+LEGEND = (
     "Muy alta: gana 8 a 9 de cada 10. Alta: 3 de cada 4. Media: 6 de cada 10. "
     "Muy parejo: casi moneda al aire."
 )
-_SOURCE = "Datos: sportsdataverse/hoopR-nba-data (CC BY 4.0)."
+SOURCE = "Datos: sportsdataverse/hoopR-nba-data (CC BY 4.0)."
 
 
 def _header(now: datetime) -> str:
@@ -37,7 +37,7 @@ def _games(count: int) -> str:
     return f"{count} partido{'' if count == 1 else 's'}"
 
 
-def _confidence(percent: int) -> str:
+def confidence_label(percent: int) -> str:
     if percent >= 80:
         return "muy alta"
     if percent >= 70:
@@ -59,29 +59,36 @@ def _game_lines(games: Iterable[PlannedPrediction], *, unlined_seen: bool) -> li
         if row.p_home_market is None:
             note = " (sin línea)" if unlined_seen else " (sin línea de mercado)"
             unlined_seen = True
-        lines.append(f"{clock(row.tipoff_utc)}  {matchup} · {_confidence(percent)}{note}")
+        lines.append(f"{clock(row.tipoff_utc)}  {matchup} · {confidence_label(percent)}{note}")
     return lines
 
 
-def _schedule_sections(run: PredictionRun, now: datetime) -> list[str]:
+def slate(
+    run: PredictionRun, now: datetime
+) -> tuple[list[PlannedPrediction], list[PlannedPrediction], list[PlannedPrediction]]:
+    """Today's games, tomorrow's games before the next message, and all of tomorrow's, by Bogota date."""
     today = now.astimezone(BOGOTA).date()
     tomorrow = today + timedelta(days=1)
     starts = [(planned, planned.row.tipoff_utc.astimezone(BOGOTA)) for planned in run.predictions]
     todays = [planned for planned, start in starts if start.date() == today]
     tomorrows = [(planned, start) for planned, start in starts if start.date() == tomorrow]
+    early = [planned for planned, start in tomorrows if start.time() < NEXT_MESSAGE_TIME]
+    return todays, early, [planned for planned, _ in tomorrows]
+
+
+def _schedule_sections(run: PredictionRun, now: datetime) -> list[str]:
+    todays, early, tomorrows = slate(run, now)
 
     if todays:
         sections = [[f"Hoy, {_games(len(todays))} (hora de Bogotá)", *_game_lines(todays, unlined_seen=False)]]
-        early = [planned for planned, start in tomorrows if start.time() < NEXT_MESSAGE_TIME]
         if early:
             seen = any(planned.row.p_home_market is None for planned in todays)
             sections.append(["Mañana temprano", *_game_lines(early, unlined_seen=seen)])
     elif tomorrows:
-        games = [planned for planned, _ in tomorrows]
         no_games = "Hoy no hay partidos con pronóstico por empezar." if run.skipped else "Hoy no hay partidos por empezar."
         sections = [
             [no_games],
-            [f"Mañana, {_games(len(games))} (hora de Bogotá)", *_game_lines(games, unlined_seen=False)],
+            [f"Mañana, {_games(len(tomorrows))} (hora de Bogotá)", *_game_lines(tomorrows, unlined_seen=False)],
         ]
     else:
         line = (
@@ -92,7 +99,7 @@ def _schedule_sections(run: PredictionRun, now: datetime) -> list[str]:
     return ["\n".join(section) for section in sections]
 
 
-def _record_line(summary: GradedSummary) -> str:
+def record_line(summary: GradedSummary) -> str:
     if summary.n == 0:
         return "Todavía no hay pronósticos calificados."
     hits = summary.served_hits()
@@ -104,9 +111,9 @@ def _record_line(summary: GradedSummary) -> str:
     return f"{line} Con línea de mercado {served} de {summary.n_market}{comparison}."
 
 
-def build_nba_message(digest: DigestInput, *, now: datetime) -> str:
+def note_lines(digest: DigestInput) -> list[str]:
+    """Skipped games and stale data: what the reader must know beyond the games listed."""
     run = digest.run
-    blocks = [_header(now), *_schedule_sections(run, now)]
     notes = []
     if run.skipped:
         notes.append(f"Sin pronóstico: {_games(len(run.skipped))} (pretemporada o sin historial).")
@@ -114,11 +121,16 @@ def build_nba_message(digest: DigestInput, *, now: datetime) -> str:
         notes.append(
             f"Aviso: no se pudieron actualizar los datos; resultados hasta el {long_date(run.newest_completed)}."
         )
-    if notes:
+    return notes
+
+
+def build_nba_message(digest: DigestInput, *, now: datetime) -> str:
+    blocks = [_header(now), *_schedule_sections(digest.run, now)]
+    if notes := note_lines(digest):
         blocks.append("\n".join(notes))
-    record = [] if digest.summary is None else [_record_line(digest.summary)]
-    blocks.append("\n".join([*record, _LEGEND]))
-    blocks.append(_SOURCE)
+    record = [] if digest.summary is None else [record_line(digest.summary)]
+    blocks.append("\n".join([*record, LEGEND]))
+    blocks.append(SOURCE)
     return "\n\n".join(blocks)
 
 

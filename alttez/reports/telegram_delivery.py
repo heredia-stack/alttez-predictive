@@ -7,6 +7,7 @@ Uses only the standard library (urllib) to avoid extra dependencies.
 
 from __future__ import annotations
 
+import json
 import mimetypes
 import os
 import time
@@ -29,7 +30,7 @@ def delivery_max_attempts() -> int:
         return DEFAULT_MAX_ATTEMPTS
 
 
-def _send_request(req: request.Request, *, method_label: str) -> tuple[bool, str | None]:
+def _send_request(req: request.Request, *, method_label: str, require_receipt: bool = False) -> tuple[bool, str | None]:
     """Envía la petición con reintentos y backoff exponencial.
 
     El timeout de lectura de urllib lanza ``TimeoutError`` (no ``URLError``), por
@@ -45,6 +46,9 @@ def _send_request(req: request.Request, *, method_label: str) -> tuple[bool, str
             with request.urlopen(req, timeout=timeout) as response:
                 status = int(getattr(response, "status", 200))
                 if 200 <= status < 300:
+                    # A 200 whose body is cut or says no is not a delivery; a cut one raises here.
+                    if require_receipt and json.load(response).get("ok") is not True:
+                        return False, f"Telegram {method_label} did not confirm the delivery."
                     return True, None
                 last_error = f"Telegram {method_label} returned HTTP {status}."
                 if status < 500 and status != 429:
@@ -143,10 +147,10 @@ def send_message(bot_token: str, chat_id: str, text: str) -> tuple[bool, str | N
     return _send_request(req, method_label="sendMessage")
 
 
-def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+def _build_multipart_body(
+    fields: dict[str, str], file_field: str, filename: str, file_bytes: bytes, mime_type: str
+) -> tuple[bytes, str]:
     boundary = f"----ALTTEZBoundary{datetime.now(timezone.utc).timestamp()}".replace(".", "")
-    file_bytes = file_path.read_bytes()
-    mime_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
     chunks: list[bytes] = []
     for key, value in fields.items():
         chunks.extend(
@@ -160,7 +164,7 @@ def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path:
     chunks.extend(
         [
             f"--{boundary}\r\n".encode("utf-8"),
-            (f'Content-Disposition: form-data; name="{file_field}"; filename="{file_path.name}"\r\n').encode("utf-8"),
+            (f'Content-Disposition: form-data; name="{file_field}"; filename="{filename}"\r\n').encode("utf-8"),
             f"Content-Type: {mime_type}\r\n\r\n".encode("utf-8"),
             file_bytes,
             b"\r\n",
@@ -168,6 +172,26 @@ def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path:
         ]
     )
     return b"".join(chunks), boundary
+
+
+def _build_multipart_payload(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+    mime_type = mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+    return _build_multipart_body(fields, file_field, file_path.name, file_path.read_bytes(), mime_type)
+
+
+def send_photo(bot_token: str, chat_id: str, png: bytes, caption: str | None = None) -> tuple[bool, str | None]:
+    """Send a PNG as a photo with an optional plain-text caption."""
+    fields = {"chat_id": chat_id}
+    if caption:
+        fields["caption"] = caption
+    payload, boundary = _build_multipart_body(fields, "photo", "nba.png", png, "image/png")
+    req = request.Request(
+        _api_url(bot_token, "sendPhoto"),
+        data=payload,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    return _send_request(req, method_label="sendPhoto", require_receipt=True)
 
 
 def send_document(bot_token: str, chat_id: str, file_path: Path, caption: str | None = None) -> tuple[bool, str | None]:

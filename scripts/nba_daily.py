@@ -5,11 +5,12 @@
 
 Without a database URL, or with ``--dry-run``, nothing is written to the database.
 ``--dry-run`` opens the database (for reads) only when ``--database-url`` is given
-explicitly. The English digest is the run log and can be saved with ``--html``; what
-``--deliver`` sends is the Spanish message, or on exit 2 and 3 a short Spanish notice that
-there are no predictions today. ``--grade-only`` stops after grading: no predictions, no
-freshness gate, no message. Exit codes: 0 ok, 1 delivery failed, 2 data or database
-error, 3 ``stale_data``.
+explicitly. The English digest is the run log and can be saved with ``--html``.
+``--deliver`` sends the Spanish images of today's games. It sends the Spanish text message
+instead on a day without games or when an image cannot be drawn or sent, and on exit 2 and 3
+a short Spanish notice that there are no predictions today. ``--grade-only`` stops after
+grading: no predictions, no freshness gate, no message. Exit codes: 0 ok, 1 delivery failed,
+2 data or database error, 3 ``stale_data``, 4 images failed and the text was sent.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -34,18 +36,23 @@ from sqlalchemy.exc import SQLAlchemyError
 from alttez.api.db import get_database_url, get_engine
 from alttez.nba import data, predict, store
 from alttez.nba.data import NbaDataError
+from alttez.reports.nba_delivery import send_board
 from alttez.reports.nba_digest import DigestInput, build_nba_digest, deliver_digest
+from alttez.reports.nba_images import Board, build_board
 from alttez.reports.nba_message import build_error_message, build_nba_message, build_stale_message
 
 DEFAULT_CACHE_DIR = _REPO_ROOT / "artifacts" / "nba"
+SNAPSHOT_DIR = _REPO_ROOT / "data" / "snapshot"
 GRADING_LOOKBACK_DAYS = 3
 EARLIEST_GAME_DATE = date(2000, 1, 1)
 EXIT_DELIVERY_FAILED = 1
 EXIT_DATA_ERROR = 2
 EXIT_STALE_DATA = 3
+EXIT_IMAGES_FAILED = 4
 logger = logging.getLogger(__name__)
 
 ScoreboardFetch = Callable[[date], list[data.NbaScheduledGame]]
+BoardBuilder = Callable[[], Board | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,7 +133,8 @@ def resolve_engine(args: argparse.Namespace) -> Engine | None:
 
 def run(
     args: argparse.Namespace, *, fetch: ScoreboardFetch = data.fetch_espn_scoreboard, now: datetime | None = None
-) -> tuple[int, str, str | None]:
+) -> tuple[int, str, str | None, BoardBuilder | None]:
+    """Returns ``(exit code, log text, message to deliver, builder of the images that replace it)``."""
     fixed_now = now
     now = now or datetime.now(UTC)
     today = date.fromisoformat(args.date) if args.date else now.date()
@@ -147,12 +155,12 @@ def run(
         if args.grade_only:
             lines = [f"NBA grading {today.isoformat()} (mode: {mode})", *(f"Note: {note}" for note in notes)]
             lines.append(f"Graded this run: {report.graded}; scheduled predictions still unresolved: {report.unresolved}")
-            return 0, "\n".join(lines), None
+            return 0, "\n".join(lines), None, None
         try:
             prediction_run = predict.predict_upcoming(inputs, today=today, now=now, fetch=fetch)
         except predict.StaleDataError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
-            return EXIT_STALE_DATA, str(exc), build_stale_message(exc.newest_completed, now=now)
+            return EXIT_STALE_DATA, str(exc), build_stale_message(exc.newest_completed, now=now), None
         if write:
             counts = store_predictions(engine, prediction_run, now=fixed_now)
             notes.append(
@@ -174,7 +182,11 @@ def run(
                         row=replace(
                             planned.row,
                             p_home_served=stored.p_home_served,
+                            p_home_elo=stored.p_home_elo,
                             p_home_market=stored.p_home_market,
+                            market_spread=stored.market_spread,
+                            market_total=stored.market_total,
+                            market_source=stored.market_source,
                             served_model=stored.served_model,
                         ),
                     )
@@ -185,13 +197,14 @@ def run(
         summary = store.load_graded_summary(engine, store.DateWindow(EARLIEST_GAME_DATE, today)) if engine is not None else None
     except (NbaDataError, SQLAlchemyError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        return EXIT_DATA_ERROR, str(exc), None if args.grade_only else build_error_message(now=now)
+        return EXIT_DATA_ERROR, str(exc), None if args.grade_only else build_error_message(now=now), None
 
     digest = DigestInput(
         today=today, run=prediction_run, graded_this_run=report.graded, unresolved=report.unresolved,
         summary=summary, notes=notes, mode=mode, used_cache=used_cache,
     )
-    return 0, build_nba_digest(digest), build_nba_message(digest, now=now)
+    board = partial(build_board, digest, inputs, SNAPSHOT_DIR, now=now)
+    return 0, build_nba_digest(digest), build_nba_message(digest, now=now), board
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -205,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args(argv)
 
-    code, text, message = run(args)
+    code, text, message, board = run(args)
     if code == 0:
         print(text)
         if args.html:
@@ -223,13 +236,19 @@ def main(argv: list[str] | None = None) -> int:
     if message is None:
         return code
     print(f"\n{message}")
-    if args.deliver:
+    if not args.deliver:
+        return code
+    images_sent, image_error = send_board(board) if board else (False, None)
+    if image_error:
+        print(f"ERROR: NBA images failed, sending the text message: {image_error}", file=sys.stderr)
+    if not images_sent:
         delivered, error = deliver_digest(message)
         if not delivered:
             print(f"ERROR: message delivery failed: {error}", file=sys.stderr)
             return code or EXIT_DELIVERY_FAILED
-        print("message delivered")
-    return code
+    print("images delivered" if images_sent else "message delivered")
+    # A failed run is what tells the owner: the workflow's failure notice goes out on any non-zero exit.
+    return EXIT_IMAGES_FAILED if image_error else code
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ def game(game_id, home, away, p_home, tipoff, *, lined=False):
         game_id, p_served=p_home, market=0.65 if lined else None, home_team_id=home, away_team_id=away,
         tipoff_utc=tipoff, game_date=date(2026, 12, 28),
     )
-    return predict.PlannedPrediction(row, "XXX", "YYY")
+    return predict.PlannedPrediction(row, "XXX", "YYY", 2027)
 
 
 def graded(game_id, p_served, market, home_win):

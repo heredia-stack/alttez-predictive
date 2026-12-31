@@ -53,6 +53,8 @@ class NbaInputs:
     games: pd.DataFrame
     complete_seasons: tuple[int, ...]
     scheduled_dates: tuple[date, ...]
+    team_dates: frozenset[tuple[int, date]] = frozenset()
+    cup_finals: frozenset[int] = frozenset()
 
     @property
     def newest_completed(self) -> date:
@@ -71,6 +73,8 @@ class PlannedPrediction:
     row: NbaPredictionRow
     home_abbreviation: str
     away_abbreviation: str
+    season: int
+    neutral: bool = False
 
     @property
     def matchup(self) -> str:
@@ -86,12 +90,29 @@ class PredictionRun:
     n_lined_train: int
 
 
+def _franchise_games(raw: pd.DataFrame) -> pd.DataFrame:
+    frame = raw[raw["home_id"].isin(data.NBA_TEAM_IDS) & raw["away_id"].isin(data.NBA_TEAM_IDS)]
+    return frame[frame["season_type"].isin([int(t) for t in data.SeasonType])]
+
+
+def _local_dates(frame: pd.DataFrame) -> list[date]:
+    start = pd.to_datetime(frame["date"], utc=True).dt.tz_localize(None)
+    return [d.date() for d in data.local_game_date(start)]
+
+
 def schedule_dates(raw: pd.DataFrame) -> tuple[date, ...]:
     """US dates of every NBA-franchise game in the schedule, completed or not."""
-    frame = raw[raw["home_id"].isin(data.NBA_TEAM_IDS) & raw["away_id"].isin(data.NBA_TEAM_IDS)]
-    frame = frame[frame["season_type"].isin([int(t) for t in data.SeasonType])]
-    start = pd.to_datetime(frame["date"], utc=True).dt.tz_localize(None)
-    return tuple(sorted({d.date() for d in data.local_game_date(start)}))
+    return tuple(sorted(set(_local_dates(_franchise_games(raw)))))
+
+
+def team_game_dates(raw: pd.DataFrame) -> frozenset[tuple[int, date]]:
+    """(team, US date) of every game played or still to be played; postponed games are left out."""
+    frame = _franchise_games(raw)
+    frame = frame[frame["status_type_completed"].astype(bool) | frame["status_type_state"].isin(["pre", "in"])]
+    days = _local_dates(frame)
+    return frozenset(
+        (int(team), day) for side in ("home_id", "away_id") for team, day in zip(frame[side], days, strict=True)
+    )
 
 
 def load_inputs(cache_dir: Path = data.DEFAULT_CACHE_DIR, **cache_kwargs) -> NbaInputs:
@@ -104,6 +125,11 @@ def load_inputs(cache_dir: Path = data.DEFAULT_CACHE_DIR, **cache_kwargs) -> Nba
         games=data.attach_lines(schedule.games, lines),
         complete_seasons=schedule.complete_seasons,
         scheduled_dates=schedule_dates(raw),
+        team_dates=team_game_dates(raw),
+        # The NBA Cup final is the one game that does not count in the standings.
+        cup_finals=frozenset(raw.loc[raw["type_abbreviation"] == "CC", "id"].astype("int64"))
+        if "type_abbreviation" in raw
+        else frozenset(),
     )
 
 
@@ -237,6 +263,8 @@ def build_predictions(
     abbreviations = {g.game_id: (g.home_abbreviation, g.away_abbreviation) for g in ready}
     sources = {g.game_id: g.odds_provider for g in ready}
     totals = {g.game_id: g.total_line for g in ready}
+    seasons = {g.game_id: g.season for g in ready}
+    neutrals = {g.game_id: g.neutral for g in ready}
     planned: list[PlannedPrediction] = []
     if ready:
         target = _target_frame(ready)
@@ -283,7 +311,7 @@ def build_predictions(
                     market_source=(f"espn:{source}" if source else "espn") if lined else None,
                     created_at=now,
                 )
-                planned.append(PlannedPrediction(row, *abbreviations[gid]))
+                planned.append(PlannedPrediction(row, *abbreviations[gid], seasons[gid], neutrals[gid]))
     planned.sort(key=lambda p: (p.row.tipoff_utc, p.row.game_id))
     return PredictionRun(
         predictions=tuple(planned),

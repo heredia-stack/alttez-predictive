@@ -136,7 +136,7 @@ class StorePredictionsTests(unittest.TestCase):
         engine = make_engine(self)
         rows = (make_row(1), make_row(2, tipoff_utc=NOW - timedelta(hours=1)))
         run = predict.PredictionRun(
-            tuple(predict.PlannedPrediction(r, "A", "B") for r in rows), (), date(2026, 11, 16), (1994, 2026), 100
+            tuple(predict.PlannedPrediction(r, "A", "B", 2027) for r in rows), (), date(2026, 11, 16), (1994, 2026), 100
         )
         first = nba_daily.store_predictions(engine, run, now=NOW)
         second = nba_daily.store_predictions(engine, run, now=NOW)
@@ -150,7 +150,7 @@ class StorePredictionsTests(unittest.TestCase):
         engine = make_engine(self)
         rows = (make_row(1), make_row(2))
         run = predict.PredictionRun(
-            tuple(predict.PlannedPrediction(r, "A", "B") for r in rows), (), date(2026, 11, 16), (1994, 2026), 100
+            tuple(predict.PlannedPrediction(r, "A", "B", 2027) for r in rows), (), date(2026, 11, 16), (1994, 2026), 100
         )
         with mock.patch.object(nba_daily, "datetime", wraps=datetime) as clock:
             clock.now.side_effect = [TIPOFF - timedelta(seconds=1), TIPOFF]
@@ -191,7 +191,7 @@ class RunTests(unittest.TestCase):
             return nba_daily.run(args, fetch=self.fetch, now=self.now)
 
     def test_dry_run_prints_predictions_and_never_touches_a_database(self):
-        code, output, message = self.run_script(self.args())
+        code, output, message, _ = self.run_script(self.args())
         self.assertEqual(code, 0)
         self.assertIn("mode: dry-run", output)
         self.assertIn("Predictions (2)", output)
@@ -208,22 +208,22 @@ class RunTests(unittest.TestCase):
         )
         store.insert_prediction_if_absent(engine, stored, now=self.now - timedelta(hours=1))
         fresh = replace(stored, p_home_elo=0.8, p_home_market=0.8, p_home_served=0.8)
-        planned = predict.PlannedPrediction(fresh, "ATL", "BOS")
+        planned = predict.PlannedPrediction(fresh, "ATL", "BOS", 2027)
         prediction_run = predict.PredictionRun((planned,), (), self.today, (2025, 2026), 100)
 
         with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
             nba_daily, "resolve_engine", return_value=engine
         ), mock.patch.object(nba_daily.predict, "predict_upcoming", return_value=prediction_run):
-            code, _, message = nba_daily.run(self.args(dry_run=False), fetch=self.fetch, now=self.now)
+            code, _, message, _ = nba_daily.run(self.args(dry_run=False), fetch=self.fetch, now=self.now)
 
         self.assertEqual(code, 0)
         self.assertIn("Boston 80 % en Atlanta", message)
     def test_write_mode_stores_once_and_a_rerun_stores_nothing_new(self):
         engine = make_engine(self)
-        code, output, _ = self.run_script(self.args(dry_run=False), engine=engine)
+        code, output, _, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertEqual(code, 0)
         self.assertIn("stored 2 new, 0 upgraded to the blend after a line appeared, 0 already present, 0 past tipoff", output)
-        _, again, _ = self.run_script(self.args(dry_run=False), engine=engine)
+        _, again, _, _ = self.run_script(self.args(dry_run=False), engine=engine)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 2 already present, 0 past tipoff", again)
         with engine.connect() as connection:
             self.assertEqual(connection.execute(text("select count(*) from public.nba_predictions")).scalar(), 2)
@@ -242,10 +242,10 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", return_value=self.inputs()), mock.patch.object(
             nba_daily, "resolve_engine", return_value=engine
         ):
-            _, first, _ = nba_daily.run(args, fetch=unlined, now=self.now)
-            _, second, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
-            _, third, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
-            _, late, _ = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
+            _, first, _, _ = nba_daily.run(args, fetch=unlined, now=self.now)
+            _, second, _, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=2))
+            _, third, _, _ = nba_daily.run(args, fetch=lined, now=self.now + timedelta(hours=3))
+            _, late, _, _ = nba_daily.run(args, fetch=lined, now=tip - timedelta(minutes=1))
         self.assertIn("stored 1 new, 0 upgraded", first)
         self.assertIn("stored 0 new, 1 upgraded", second)
         self.assertIn("stored 0 new, 0 upgraded to the blend after a line appeared, 1 already present", third)
@@ -258,7 +258,7 @@ class RunTests(unittest.TestCase):
         engine = make_engine(self)
         stale_today = self.today + timedelta(days=9)
         inputs = self.inputs(scheduled_dates=(self.today + timedelta(days=2),))
-        code, log, message = self.run_script(
+        code, log, message, _ = self.run_script(
             self.args(date=stale_today.isoformat(), dry_run=False), engine=engine, inputs=inputs
         )
         self.assertEqual(code, nba_daily.EXIT_STALE_DATA)
@@ -285,8 +285,8 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", side_effect=data.NbaDataError("down")), mock.patch.object(
             nba_daily, "resolve_engine", return_value=None
         ):
-            code, _, message = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
-            grade_code, _, grade_message = nba_daily.run(
+            code, _, message, _ = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+            grade_code, _, grade_message, _ = nba_daily.run(
                 self.args(grade_only=True), fetch=self.fetch, now=self.now
             )
         self.assertEqual(code, nba_daily.EXIT_DATA_ERROR)
@@ -301,7 +301,7 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", return_value=inputs), mock.patch.object(
             nba_daily, "resolve_engine", return_value=engine
         ):
-            code, log, message = nba_daily.run(
+            code, log, message, _ = nba_daily.run(
                 self.args(date=stale_today.isoformat(), dry_run=False, grade_only=True),
                 fetch=lambda _: [finished(1, 112, 101)], now=self.now,
             )
@@ -319,7 +319,7 @@ class RunTests(unittest.TestCase):
         with mock.patch.object(nba_daily, "refresh_inputs", side_effect=cached), mock.patch.object(
             nba_daily, "resolve_engine", return_value=None
         ):
-            _, _, message = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
+            _, _, message, _ = nba_daily.run(self.args(), fetch=self.fetch, now=self.now)
         self.assertIn("Aviso: no se pudieron actualizar los datos; resultados hasta el ", message)
 
 
@@ -331,7 +331,7 @@ class MainTests(unittest.TestCase):
             return nba_daily.main(list(argv)), send, out.getvalue()
 
     def test_the_spanish_message_is_what_gets_delivered(self):
-        code, send, out = self.main((0, "english log", "mensaje"), "--deliver")
+        code, send, out = self.main((0, "english log", "mensaje", None), "--deliver")
         self.assertEqual(code, 0)
         send.assert_called_once_with("mensaje")
         self.assertIn("english log", out)
@@ -341,17 +341,17 @@ class MainTests(unittest.TestCase):
         for code in (nba_daily.EXIT_DATA_ERROR, nba_daily.EXIT_STALE_DATA):
             for delivery in ((True, None), (False, "HTTP 400")):
                 with self.subTest(code=code, delivery=delivery):
-                    exit_code, send, out = self.main((code, "boom", "aviso"), "--deliver", delivery=delivery)
+                    exit_code, send, out = self.main((code, "boom", "aviso", None), "--deliver", delivery=delivery)
                     self.assertEqual(exit_code, code)
                     send.assert_called_once_with("aviso")
                     self.assertNotIn("boom", out)
 
     def test_a_failed_delivery_of_a_good_run_exits_one(self):
-        code, _, _ = self.main((0, "log", "mensaje"), "--deliver", delivery=(False, "HTTP 400"))
+        code, _, _ = self.main((0, "log", "mensaje", None), "--deliver", delivery=(False, "HTTP 400"))
         self.assertEqual(code, nba_daily.EXIT_DELIVERY_FAILED)
 
     def test_nothing_is_sent_without_deliver_or_without_a_message(self):
-        for outcome, argv in (((0, "log", "mensaje"), ()), ((0, "log", None), ("--grade-only", "--deliver"))):
+        for outcome, argv in (((0, "log", "mensaje", None), ()), ((0, "log", None, None), ("--grade-only", "--deliver"))):
             with self.subTest(argv=argv):
                 code, send, _ = self.main(outcome, *argv)
                 self.assertEqual(code, 0)
