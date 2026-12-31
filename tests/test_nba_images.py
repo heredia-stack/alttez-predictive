@@ -86,6 +86,10 @@ class BoardTests(unittest.TestCase):
     def test_a_favorite_that_rounds_to_certainty_still_draws(self):
         self.assertEqual(len(render_board(board_of(planned(1, p=0.999)))), 2)
 
+    def test_a_percent_rounded_up_to_a_band_edge_takes_that_bands_record(self):
+        home, away = board_of(planned(1, p=0.696, market=None), planned(2, p=0.304, market=None)).matchups
+        self.assertEqual([(m.favorite.percent, m.band.low) for m in (home, away)], [(70, 0.7), (70, 0.7)])
+
     def test_a_neutral_site_game_is_marked(self):
         (matchup,) = board_of(replace(planned(1), neutral=True)).matchups
         self.assertTrue(matchup.neutral)

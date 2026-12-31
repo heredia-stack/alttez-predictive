@@ -143,7 +143,7 @@ def _matchup(
         market_percent=market,
         line=_line_text(planned),
         wide_gap=row.p_home_market is not None and abs(row.p_home_elo - row.p_home_market) >= WIDE_GAP - FLOAT_SLACK,
-        band=history.band(row.served_model, row.p_home_served),
+        band=history.band(row.served_model, percent / 100),
     )
 
 
